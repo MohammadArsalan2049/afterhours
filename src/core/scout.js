@@ -10,15 +10,15 @@ export function rankQueue(items) {
 }
 const RULES = [
   { rule: "javascript:S1481", severity: "MINOR", effortMinutes: 5,
-    re: /^\s*const\s+(\w+)\s*=\s*require\(/gm, msg: m => `Remove unused import '${m[1]}'` },
+    re: /^([ \t]*const\s+(\w+)\s*=)/gm, msg: m => `Remove unused import '${m[2]}'` },
   { rule: "javascript:S1481", severity: "MINOR", effortMinutes: 5,
-    re: /^\s*import\s+(\w+)\s+from/gm, msg: m => `Remove unused import '${m[1]}'`, checkUnused: true },
+    re: /^([ \t]*import\s+(\w+)\s+from)/gm, msg: m => `Remove unused import '${m[2]}'`, checkUnused: true },
   { rule: "javascript:S1854", severity: "MAJOR", effortMinutes: 5,
-    re: /^\s*(?:const|let)\s+(unused\w*)\s*=/gm, msg: m => `Remove unused variable '${m[1]}'` },
+    re: /^([ \t]*(?:const|let)\s+(unused\w*)\s*=)/gm, msg: m => `Remove unused variable '${m[2]}'` },
   { rule: "javascript:S2486", severity: "MAJOR", effortMinutes: 10,
     re: /catch\s*\([^)]*\)\s*\{\s*\}/g, msg: () => "Handle or rethrow the caught exception (empty catch)" },
   { rule: "javascript:S2068", severity: "CRITICAL", effortMinutes: 20,
-    re: /(password|secret|apiKey)\s*=\s*["'][^"']+["']/gi, msg: () => "Hard-coded credential (seeded demo value — move to env)" },
+    re: /(?:password|secret|apiKey)\s*=\s*["'][^"'\n]*["']/gi, msg: () => "Hard-coded credential (seeded demo value — move to env)" },
   { rule: "javascript:S3776", severity: "MAJOR", effortMinutes: 45,
     re: /\/\/ SEEDED-COMPLEXITY/g, msg: () => "Reduce cognitive complexity of this function" },
   { rule: "javascript:S4144", severity: "MINOR", effortMinutes: 15,
@@ -46,8 +46,8 @@ export function scoutLocal(targetDir = "target-seed/sample-app/src") {
     for (const r of RULES) {
       for (const m of text.matchAll(r.re)) {
         if (r.checkUnused) {
-          const body = text.replace(/^\s*import[^\n]*$/gm, '');
-          const uses = (body.match(new RegExp('\\b'+m[1]+'\\b','g')) ?? []).length;
+          const body = text.replace(/^[ \t]*import[^\n]*$/gm, '');
+          const uses = (body.match(new RegExp('\\b'+m[2]+'\\b','g')) ?? []).length;
           if (uses > 0) continue;
         }
         const line = text.slice(0, m.index).split("\n").length;
@@ -75,6 +75,6 @@ export async function scoutSonar({ token, org, project, fetchImpl = fetch } = {}
 }
 export function parseEffort(e) {
   if (!e) return 30;
-  const m = String(e).match(/(?:(\d+)h)?\s*(?:(\d+)min)?/);
+  const m = String(e).match(/^(?:(\d+)h)?\s*(?:(\d+)min)?$/);
   return ((+m?.[1] || 0) * 60) + (+m?.[2] || 0) || 30;
 }
