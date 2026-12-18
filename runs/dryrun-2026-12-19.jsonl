@@ -1,0 +1,129 @@
+{"ts":"2026-12-18T20:02:01.965Z","run":"dryrun-2026-12-19","event":"run.start","mode":"dry-run","gate":"red","queue":25,"source":"local-scan"}
+{"ts":"2026-12-18T20:02:01.966Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":0,"queue":25}
+{"ts":"2026-12-18T20:02:01.966Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/auth.js:2:javascript:S2068","attempt":1}
+{"ts":"2026-12-18T20:02:01.967Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/auth.js:2:javascript:S2068","done":0,"queue":25}
+{"ts":"2026-12-18T20:02:01.967Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/auth.js:2:javascript:S2068","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.967Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/auth.js:2:javascript:S2068","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.968Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":1,"queue":25}
+{"ts":"2026-12-18T20:02:01.968Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/reports.js:3:javascript:S2068","attempt":1}
+{"ts":"2026-12-18T20:02:01.968Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/reports.js:3:javascript:S2068","done":1,"queue":25}
+{"ts":"2026-12-18T20:02:01.968Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/reports.js:3:javascript:S2068","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.969Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/reports.js:3:javascript:S2068","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.969Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":2,"queue":25}
+{"ts":"2026-12-18T20:02:01.969Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/users.js:1:javascript:S2068","attempt":1}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/users.js:1:javascript:S2068","done":2,"queue":25}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/users.js:1:javascript:S2068","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/users.js:1:javascript:S2068","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":3,"queue":25}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/auth.js:3:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/auth.js:3:javascript:S1854","done":3,"queue":25}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/auth.js:3:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.970Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/auth.js:3:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.971Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":4,"queue":25}
+{"ts":"2026-12-18T20:02:01.971Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/auth.js:4:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.972Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/auth.js:4:javascript:S1854","done":4,"queue":25}
+{"ts":"2026-12-18T20:02:01.972Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/auth.js:4:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.972Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/auth.js:4:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.972Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":5,"queue":25}
+{"ts":"2026-12-18T20:02:01.972Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/billing.js:11:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.973Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/billing.js:11:javascript:S1854","done":5,"queue":25}
+{"ts":"2026-12-18T20:02:01.973Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/billing.js:11:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.973Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/billing.js:11:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.973Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":6,"queue":25}
+{"ts":"2026-12-18T20:02:01.973Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/billing.js:12:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/billing.js:12:javascript:S1854","done":6,"queue":25}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/billing.js:12:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/billing.js:12:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":7,"queue":25}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/orders.js:13:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/orders.js:13:javascript:S1854","done":7,"queue":25}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/orders.js:13:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.974Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/orders.js:13:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":8,"queue":25}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/reports.js:4:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/reports.js:4:javascript:S1854","done":8,"queue":25}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/reports.js:4:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/reports.js:4:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":9,"queue":25}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/users.js:2:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.975Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/users.js:2:javascript:S1854","done":9,"queue":25}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/users.js:2:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/users.js:2:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":10,"queue":25}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/users.js:3:javascript:S1854","attempt":1}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/users.js:3:javascript:S1854","done":10,"queue":25}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/users.js:3:javascript:S1854","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/users.js:3:javascript:S1854","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":11,"queue":25}
+{"ts":"2026-12-18T20:02:01.976Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/auth.js:6:javascript:S2486","attempt":1}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/auth.js:6:javascript:S2486","done":11,"queue":25}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/auth.js:6:javascript:S2486","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/auth.js:6:javascript:S2486","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":12,"queue":25}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/orders.js:11:javascript:S3699","attempt":1}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/orders.js:11:javascript:S3699","done":12,"queue":25}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/orders.js:11:javascript:S3699","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.977Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/orders.js:11:javascript:S3699","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":13,"queue":25}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/reports.js:6:javascript:S2486","attempt":1}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/reports.js:6:javascript:S2486","done":13,"queue":25}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/reports.js:6:javascript:S2486","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/reports.js:6:javascript:S2486","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":14,"queue":25}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/users.js:6:javascript:S2486","attempt":1}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/users.js:6:javascript:S2486","done":14,"queue":25}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/users.js:6:javascript:S2486","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.978Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/users.js:6:javascript:S2486","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":15,"queue":25}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/orders.js:1:javascript:S3776","attempt":1}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/orders.js:1:javascript:S3776","done":15,"queue":25}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/orders.js:1:javascript:S3776","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/orders.js:1:javascript:S3776","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":16,"queue":25}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/billing.js:13:javascript:S117","attempt":1}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/billing.js:13:javascript:S117","done":16,"queue":25}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/billing.js:13:javascript:S117","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/billing.js:13:javascript:S117","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":17,"queue":25}
+{"ts":"2026-12-18T20:02:01.979Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/orders.js:14:javascript:S117","attempt":1}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/orders.js:14:javascript:S117","done":17,"queue":25}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/orders.js:14:javascript:S117","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/orders.js:14:javascript:S117","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":18,"queue":25}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/reports.js:1:javascript:S1481","attempt":1}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/reports.js:1:javascript:S1481","done":18,"queue":25}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/reports.js:1:javascript:S1481","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/reports.js:1:javascript:S1481","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":19,"queue":25}
+{"ts":"2026-12-18T20:02:01.980Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/reports.js:2:javascript:S1481","attempt":1}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/reports.js:2:javascript:S1481","done":19,"queue":25}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/reports.js:2:javascript:S1481","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/reports.js:2:javascript:S1481","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":20,"queue":25}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/reports.js:7:javascript:S117","attempt":1}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/reports.js:7:javascript:S117","done":20,"queue":25}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/reports.js:7:javascript:S117","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/reports.js:7:javascript:S117","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.981Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":21,"queue":25}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/users.js:4:javascript:S117","attempt":1}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/users.js:4:javascript:S117","done":21,"queue":25}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/users.js:4:javascript:S117","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/users.js:4:javascript:S117","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":22,"queue":25}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/orders.js:9:javascript:S1871","attempt":1}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/orders.js:9:javascript:S1871","done":22,"queue":25}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/orders.js:9:javascript:S1871","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.982Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/orders.js:9:javascript:S1871","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":23,"queue":25}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/billing.js:1:javascript:S4144","attempt":1}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/billing.js:1:javascript:S4144","done":23,"queue":25}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/billing.js:1:javascript:S4144","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/billing.js:1:javascript:S4144","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":24,"queue":25}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"issue.start","issue":"local:target-seed/sample-app/src/billing.js:6:javascript:S4144","attempt":1}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"checkpoint","current":"local:target-seed/sample-app/src/billing.js:6:javascript:S4144","done":24,"queue":25}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"tirion.done","issue":"local:target-seed/sample-app/src/billing.js:6:javascript:S4144","exit":0,"dryRun":true,"findings":null}
+{"ts":"2026-12-18T20:02:01.983Z","run":"dryrun-2026-12-19","event":"issue.skipped","issue":"local:target-seed/sample-app/src/billing.js:6:javascript:S4144","status":"skipped","reason":"dry-run: Tirion plan generated, no model key yet — not claimed fixed","attempts":1}
+{"ts":"2026-12-18T20:02:01.984Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":25,"queue":25}
+{"ts":"2026-12-18T20:02:02.212Z","run":"dryrun-2026-12-19","event":"checkpoint","current":null,"done":25,"queue":25}
+{"ts":"2026-12-18T20:02:02.212Z","run":"dryrun-2026-12-19","event":"run.end","fixed":0,"skipped":25,"needsHuman":0,"queued":0,"total":25,"gate":"red","resumed":false,"durationH":0.0001}
