@@ -1,0 +1,82 @@
+{
+  "runId": "dry-rehearsal-19dec",
+  "startedAt": "2026-12-18T21:16:35.588Z",
+  "finishedAt": "2026-12-18T21:16:36.581Z",
+  "mode": "dry-run",
+  "queue": [
+    {
+      "issueKey": "local:target-seed/sample-app/src/auth.js:2:javascript:S2068",
+      "rule": "javascript:S2068",
+      "severity": "CRITICAL",
+      "component": "target-seed/sample-app/src/auth.js",
+      "line": 2,
+      "message": "Hard-coded credential (seeded demo value — move to env)",
+      "effortMinutes": 20,
+      "status": "skipped",
+      "attempts": 1,
+      "source": "fixture-local",
+      "reason": "dry-run: Tirion plan generated, no model key yet — not claimed fixed"
+    },
+    {
+      "issueKey": "local:target-seed/sample-app/src/reports.js:3:javascript:S2068",
+      "rule": "javascript:S2068",
+      "severity": "CRITICAL",
+      "component": "target-seed/sample-app/src/reports.js",
+      "line": 3,
+      "message": "Hard-coded credential (seeded demo value — move to env)",
+      "effortMinutes": 20,
+      "status": "skipped",
+      "attempts": 1,
+      "source": "fixture-local",
+      "reason": "dry-run: Tirion plan generated, no model key yet — not claimed fixed"
+    },
+    {
+      "issueKey": "local:target-seed/sample-app/src/users.js:1:javascript:S2068",
+      "rule": "javascript:S2068",
+      "severity": "CRITICAL",
+      "component": "target-seed/sample-app/src/users.js",
+      "line": 1,
+      "message": "Hard-coded credential (seeded demo value — move to env)",
+      "effortMinutes": 20,
+      "status": "skipped",
+      "attempts": 1,
+      "source": "fixture-local",
+      "reason": "dry-run: Tirion plan generated, no model key yet — not claimed fixed"
+    },
+    {
+      "issueKey": "local:target-seed/sample-app/src/auth.js:3:javascript:S1854",
+      "rule": "javascript:S1854",
+      "severity": "MAJOR",
+      "component": "target-seed/sample-app/src/auth.js",
+      "line": 3,
+      "message": "Remove unused variable 'unusedSaltRounds'",
+      "effortMinutes": 5,
+      "status": "skipped",
+      "attempts": 1,
+      "source": "fixture-local",
+      "reason": "dry-run: Tirion plan generated, no model key yet — not claimed fixed"
+    },
+    {
+      "issueKey": "local:target-seed/sample-app/src/auth.js:4:javascript:S1854",
+      "rule": "javascript:S1854",
+      "severity": "MAJOR",
+      "component": "target-seed/sample-app/src/auth.js",
+      "line": 4,
+      "message": "Remove unused variable 'unusedTokenTtl'",
+      "effortMinutes": 5,
+      "status": "skipped",
+      "attempts": 1,
+      "source": "fixture-local",
+      "reason": "dry-run: Tirion plan generated, no model key yet — not claimed fixed"
+    }
+  ],
+  "currentIssueKey": null,
+  "gateBefore": "red",
+  "gateAfter": "red",
+  "coverageBefore": null,
+  "coverageAfter": null,
+  "spendCapUsd": 0,
+  "maxItems": 5,
+  "modelRequests": 0,
+  "savedAt": "2026-12-18T21:16:36.581Z"
+}
