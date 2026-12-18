@@ -86,6 +86,6 @@ test("live path with fake fixer: fixed only when tests pass, cap 2 attempts", as
 test("omega workflow builds with real defineWorkflow API", () => {
   const wf = buildOmegaWorkflow({ runId: "x" });
   const ids = wf.workflow.nodes.map(n => n.id);
-  assert.deepEqual(ids, ["input", "scout", "janitor", "report", "output"]);
-  assert.equal(wf.tools.length, 3);
+  assert.deepEqual(ids, ["input", "scout", "triage", "janitor", "report", "output"]);
+  assert.equal(wf.tools.length, 4);
 });
