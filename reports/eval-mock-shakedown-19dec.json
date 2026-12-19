@@ -1,0 +1,16 @@
+{
+  "runId": "mock-shakedown-19dec",
+  "mode": "live",
+  "gate": "green->green",
+  "inputTotal": 161426,
+  "modelRequests": 3,
+  "perFamily": {
+    "S4036": {
+      "fixed": 3,
+      "needsHuman": 0,
+      "skipped": 0,
+      "attempts": 2
+    }
+  },
+  "reviewDecisions": []
+}
