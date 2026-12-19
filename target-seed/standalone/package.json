@@ -1,2 +1,0 @@
-{ "name": "afterhours-seed-target", "private": true, "type": "module",
-  "description": "Seeded sample app with intentional Sonar-style issues (disclosed). Fixes are real; behaviour tests must stay green." }
