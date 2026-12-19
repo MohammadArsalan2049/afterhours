@@ -16,7 +16,9 @@ export function computeHash(prevHash, objClean) {
 
 export class RunStore {
   constructor({ runsDir = "runs", runId = makeRunId() } = {}) {
-    this.runsDir = runsDir; this.runId = runId;
+    // Sanitize CLI-supplied runId: no path separators / traversal (S8707)
+    const safeRunId = String(runId).replace(/[^a-zA-Z0-9._-]/g, "-").replace(/\.{2,}/g, ".");
+    this.runsDir = runsDir; this.runId = safeRunId || makeRunId();
     this.logPath = join(runsDir, `${runId}.jsonl`);
     this.checkpointPath = join(runsDir, `${runId}.checkpoint.json`);
     mkdirSync(runsDir, { recursive: true });
