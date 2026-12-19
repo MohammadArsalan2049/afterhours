@@ -113,3 +113,32 @@ check run name **`SonarCloud Code Analysis`** on afterhours-target.
 - Real fix PR [#4](https://github.com/MohammadArsalan2049/afterhours-target/pull/4): S2245 `AaKLux9HadCyEqbCssBK` auth.js:122, Tirion 1-line fix, gate **OK**, merged `baccaac9`.
 - Target main re-analysis 2026-12-19T01:09:14Z: **32 → 31 open issues** (Sonar API).
 - Fix cost: 38,651 input + 305 output tokens, 5s Tirion session `sess_75b2103cc82b2640`.
+
+## Shakedown update — token-wired Omega live run (19 Dec 2026, 15:46–17:04 IST)
+
+GitHub access moved from connector approvals to a fine-grained token
+(repo-scoped, read from `~/.afterhours/github-token`, never logged/committed)
+used via GitHub REST API in `src/core/github-client.js`. Approval-free proof:
+wiring push `e5e66a8` to afterhours main, Sonar gate OK / 0 open after.
+
+- First attempt `shakedown-19dec` failed instantly: duplicate `--result-file`
+  argv (Tirion wiring bug), needs-human issue #5 filed. Fixed by Tirion
+  (`62a2dfe`), log kept as evidence.
+- Shakedown `shakedown-19dec-b` (Omega live, max 6, pace 5 min):
+  **3 merged** — PR #6 (S2245 reports.js:131), PR #9 (S2245 users.js:117),
+  PR #10 (S4036 reports.js:122); **3 needs-human** — PR #7 gate ERROR closed
+  + issue #8, S4036 reports.js:126 quota exit 75 twice (needs-human filing
+  hit a transient fetch failure), S4036 orders.js:129 fix verified locally
+  but PR creation failed transiently and resume closed it as needs-human.
+- Target Sonar open issues: **31 → 27** (API pull after run; drop of 4 vs
+  3 merged PRs — one merged fix also cleared an adjacent issue).
+  AfterHours gate **OK, 0 open** throughout.
+- Cost reality: 10 Tirion attempts, 2,397,512 input tokens
+  (~799k per merged fix incl. quota retries). First attempts often exit 75
+  (Gemini free-tier rate limit) after applying the fix, forcing a redo —
+  official run must pace ~12 min and expect fewer fixes than 15–20 unless
+  per-session context shrinks.
+- Kill/resume rehearsal `killresume-19dec`: `kill -9` mid-run, restart
+  resumed from checkpoint (`run.resume`), zero redo of finished work,
+  PR #12 gate-closed + needs-human filed, run completed. Hash chains verify
+  for all three logs.
