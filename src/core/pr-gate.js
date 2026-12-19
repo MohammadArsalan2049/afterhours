@@ -1,6 +1,7 @@
-export function branchNameFor(issueKey) {
+export function branchNameFor(issueKey, suffix) {
   const sanitized = String(issueKey ?? "issue").toLowerCase().replace(/[^a-z0-9-_]/g, "-");
-  return `afterhours/${sanitized}`;
+  const base = `afterhours/${sanitized}`;
+  return suffix ? `${base}-${suffix}` : base;
 }
 
 export async function pollPrGate({
@@ -41,48 +42,61 @@ export async function runPrGateFlow({
   github,
   sonar,
   files = [],
+  title,
+  body,
+  message,
+  pollIntervalMs = 15000,
+  pollTimeoutMs = 600000,
   log = () => {}
 } = {}) {
-  const branch = branchNameFor(issue.issueKey);
+  const branch = branchNameFor(issue?.issueKey ?? issue);
   log("pr.branch", { branch });
 
   if (github.createBranch) {
     await github.createBranch(branch);
   }
   if (github.pushFiles) {
-    await github.pushFiles(branch, files);
+    await github.pushFiles(branch, files, message || title);
   }
 
   let prNumber = 1;
   if (github.createPullRequest) {
+    const prTitle = title || `Fix ${issue?.issueKey ?? issue}: ${issue?.rule ?? "issue"}`;
+    const prBody = body || "";
     const pr = await github.createPullRequest({
-      title: `Fix ${issue.issueKey}: ${issue.rule}`,
+      title: prTitle,
       head: branch,
-      base: "main"
+      base: "main",
+      body: prBody
     });
-    prNumber = pr?.number ?? 1;
+    prNumber = pr?.number ?? pr?.prNumber ?? 1;
   }
 
   const gateResult = await (sonar?.poll ?? pollPrGate)({
     project: sonar?.project ?? sonar,
     prNumber,
     fetchImpl: sonar?.fetchImpl,
-    intervalMs: 100,
-    timeoutMs: 1000,
-    sleepImpl: async ms => {}
+    intervalMs: pollIntervalMs,
+    timeoutMs: pollTimeoutMs,
+    sleepImpl: sonar?.sleepImpl
   });
+
+  const prUrl = typeof github.getPullRequestUrl === "function" ? github.getPullRequestUrl(prNumber) : `https://github.com/pull/${prNumber}`;
 
   if (gateResult.status === "OK") {
     if (github.mergePullRequest) {
-      await github.mergePullRequest(prNumber);
+      const commitTitle = title || `Fix ${issue?.issueKey ?? issue}: ${issue?.rule ?? "issue"}`;
+      const issueRef = issue?.issueKey ? `Issue: ${issue.issueKey}` : "";
+      const commitMessage = [message || "", issueRef].filter(Boolean).join("\n\n");
+      await github.mergePullRequest(prNumber, { title: commitTitle, message: commitMessage });
     }
     log("pr.merged", { prNumber });
-    return { merged: true, gate: gateResult };
+    return { merged: true, gate: gateResult, prNumber, prUrl };
   } else {
     if (github.closePullRequest) {
       await github.closePullRequest(prNumber, "Quality gate failed or timed out — needs human review");
     }
     log("pr.closed", { prNumber, reason: gateResult.status });
-    return { merged: false, needsHuman: true, gate: gateResult };
+    return { merged: false, needsHuman: true, gate: gateResult, prNumber, prUrl };
   }
 }

@@ -4,7 +4,7 @@ import { existsSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { scoutLocal, scoutSonar } from "./core/scout.js";
-import { runNight } from "./core/janitor.js";
+import { createGithubClient } from "./core/github-client.js";
 import { renderReport } from "./core/reporter.js";
 import { RunStore, counts } from "./core/state.js";
 import { runOmegaNight } from "./agents/omega-workflow.js";
@@ -65,8 +65,16 @@ if (cmd === "doctor") {
     maxItems: Number(flag("max-items", 40)),
     paceMs: Number(flag("pace-ms", isLive ? 720000 : 0)),
     durationMs: Number(flag("duration-ms", 0)),
-    dryRun: !isLive
+    dryRun: !isLive,
+    targetDir: flag("target-dir", "target-seed/standalone"),
+    sonarProject: flag("sonar-project", "MohammadArsalan2049_afterhours-target"),
+    project: flag("sonar-project", "MohammadArsalan2049_afterhours-target"),
+    owner: flag("owner", "MohammadArsalan2049"),
+    repo: flag("repo", "afterhours-target")
   };
+  if (isLive) {
+    opts.githubClient = createGithubClient({ owner: opts.owner, repo: opts.repo });
+  }
   const tirionBin = join(homedir(), ".local", "bin", "tirion");
   const hasTirionBin = existsSync(tirionBin);
   if (has("live") && !process.env.GEMINI_API_KEY && !process.env.OMEGA_MODEL && !hasTirionBin) {

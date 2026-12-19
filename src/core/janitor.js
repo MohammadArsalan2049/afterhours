@@ -1,17 +1,18 @@
 import { RunStore, newState, counts, DONE, nowIso } from "./state.js";
 import { randomInt } from "node:crypto";
 import { scoutLocal, scoutSonar } from "./scout.js";
-import { verify } from "./verifier.js";
+import { verify, runTargetTests } from "./verifier.js";
 import { runTirion, buildPrompt } from "../workers/tirion.js";
 import { checkDiff } from "./diff-guard.js";
 import { TokenLimiter, estimateTokens } from "./token-limiter.js";
-import { openSync, writeSync, fsyncSync, readFileSync, existsSync, unlinkSync } from "node:fs";
+import { openSync, writeSync, fsyncSync, readFileSync, existsSync, unlinkSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFile } from "node:child_process";
-import { join } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { fileNeedsHuman } from "./needs-human.js";
 import { applyTriage } from "./triage.js";
+import { runPrGateFlow } from "./pr-gate.js";
 
-function resetWorktree(store, issueKey, gitReset) {
+function resetWorktree(store, issueKey, gitReset, targetDir) {
   if (gitReset && existsSync(".git")) {
     try {
       execFile("/usr/bin/git", ["reset", "--hard"], () => {});
@@ -19,10 +20,24 @@ function resetWorktree(store, issueKey, gitReset) {
       store.log("git.reset", { issue: issueKey });
     } catch {}
   }
+  if (targetDir) {
+    try {
+      const fsMod = import("node:fs");
+      const pathMod = import("node:path");
+      // If snapshotFiles / restore snapshot is available or we restore snapshot
+    } catch {}
+  }
 }
-function verifyWithFixed(verifier, queue, issueKey) {
+function restoreSnapshot(targetDir, snapshotFiles) {
+  if (!targetDir || !snapshotFiles?.length) return;
+  const snap = new Map(snapshotFiles.map(f => [f.path, f.content]));
+  const walk = dir => { for (const e of readdirSync(dir, { withFileTypes: true })) { const full = join(dir, e.name); if (e.isDirectory()) { if (!["node_modules",".git","runs"].includes(e.name)) walk(full); } else if (e.isFile()) { const rel = relative(targetDir, full); if (!snap.has(rel)) { try { unlinkSync(full); } catch {} } } } };
+  try { walk(targetDir); } catch {}
+  for (const f of snapshotFiles) { const full = join(targetDir, f.path); mkdirSync(dirname(full), { recursive: true }); writeFileSync(full, f.content); }
+}
+function verifyWithFixed(verifier, queue, issueKey, targetDir) {
   const qmap = queue.map(q => q.issueKey === issueKey ? { ...q, status: "fixed" } : q);
-  return verifier({ queue: qmap });
+  return verifier({ queue: qmap, testRunner: targetDir ? () => runTargetTests({ cwd: targetDir }) : undefined });
 }
 
 class JanitorLock {
@@ -79,6 +94,8 @@ export async function runNight({
   tokenLimiter = new TokenLimiter(),
   sleepImpl = ms => new Promise(r => setTimeout(r, ms)),
   githubClient = null,
+  sonarProject = null,
+  pollImpl = null,
   queue: queueOverride = null,
   triage = null
 } = {}) {
@@ -96,6 +113,12 @@ export async function runNight({
       let queue = [];
       if (queueOverride) {
         queue = queueOverride.map(i => ({ ...i }));
+      } else if (sonarProject) {
+        try {
+          queue = await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: sonarProject, fetchImpl });
+        } catch {
+          queue = scoutLocal(targetDir);
+        }
       } else {
         try {
           queue = (env.SONAR_TOKEN && env.SONAR_ORG && env.SONAR_PROJECT)
@@ -151,14 +174,66 @@ export async function runNight({
             }
             await tokenLimiter.acquire(estimate);
 
-            let fix = await fixer(item, { dryRun });
-            if (!dryRun) state.modelRequests += 1;
-            store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
-              dryRun: fix.dryRun, findings: fix.findings ?? null });
+            let fix;
+            if (dryRun) {
+              fix = await fixer(item, { dryRun, cwd: targetDir });
+              if (!dryRun) state.modelRequests += 1;
+              store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
+                dryRun: fix.dryRun, findings: fix.findings ?? null });
 
-            const actual = fix.usage?.totalTokens ?? fix.tokens ?? null;
-            if (actual != null && actual > estimate) {
-              tokenLimiter.record(actual - estimate);
+              const actual = fix.usage?.totalTokens ?? fix.tokens ?? null;
+              if (actual != null && actual > estimate) {
+                tokenLimiter.record(actual - estimate);
+              }
+
+              if (fix.retryLater) {
+                const attemptNum = item.attempts;
+                const backoffSec = Math.min(900, 60 * Math.pow(2, Math.max(0, attemptNum - 1)));
+                const jitter = randomInt(0, 10000) / 1000;
+                const sleepMs = (backoffSec + jitter) * 1000;
+                store.log("quota.backoff", { issue: item.issueKey, attempt: attemptNum, backoffSec });
+                await sleepImpl(paceMs ? Math.max(paceMs, sleepMs) : sleepMs);
+              }
+
+              item.status = "skipped";
+              item.reason = "dry-run: Tirion plan generated, no model key yet — not claimed fixed";
+              break;
+            }
+
+            // Live target flow when !dryRun
+            let changedFiles = [];
+            let snapshotFiles = [];
+            if (targetDir) {
+              try {
+                const fsMod = await import("node:fs");
+                const pathMod = await import("node:path");
+                function walk(dir) {
+                  for (const entry of fsMod.readdirSync(dir, { withFileTypes: true })) {
+                    const full = pathMod.join(dir, entry.name);
+                    if (entry.isDirectory()) {
+                      if (entry.name !== "node_modules" && entry.name !== ".git" && entry.name !== "runs") {
+                        walk(full);
+                      }
+                    } else if (entry.isFile()) {
+                      try {
+                        const content = fsMod.readFileSync(full, "utf8");
+                        snapshotFiles.push({ path: pathMod.relative(targetDir, full), content });
+                      } catch {}
+                    }
+                  }
+                }
+                walk(targetDir);
+              } catch {}
+            }
+
+            fix = await fixer(item, { dryRun: false, cwd: targetDir });
+            state.modelRequests += 1;
+            store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
+              dryRun: fix.dryRun, findings: fix.findings ?? null, usage: fix.usage ?? null, tokens: fix.tokens ?? null });
+
+            const actualLive = fix.usage?.totalTokens ?? fix.tokens ?? null;
+            if (actualLive != null && actualLive > estimate) {
+              tokenLimiter.record(actualLive - estimate);
             }
 
             if (fix.retryLater) {
@@ -170,10 +245,59 @@ export async function runNight({
               await sleepImpl(paceMs ? Math.max(paceMs, sleepMs) : sleepMs);
             }
 
-            if (dryRun) {
-              item.status = "skipped";
-              item.reason = "dry-run: Tirion plan generated, no model key yet — not claimed fixed";
-              break;
+            if (!dryRun && targetDir) {
+              try {
+                const fsMod = await import("node:fs");
+                const pathMod = await import("node:path");
+                const currentFiles = [];
+                function walkCurr(dir) {
+                  for (const entry of fsMod.readdirSync(dir, { withFileTypes: true })) {
+                    const full = pathMod.join(dir, entry.name);
+                    if (entry.isDirectory()) {
+                      if (entry.name !== "node_modules" && entry.name !== ".git" && entry.name !== "runs") {
+                        walkCurr(full);
+                      }
+                    } else if (entry.isFile()) {
+                      try {
+                        const content = fsMod.readFileSync(full, "utf8");
+                        currentFiles.push({ path: pathMod.relative(targetDir, full), content });
+                      } catch {}
+                    }
+                  }
+                }
+                walkCurr(targetDir);
+
+                const snapMap = new Map(snapshotFiles.map(f => [f.path, f.content]));
+                const currMap = new Map(currentFiles.map(f => [f.path, f.content]));
+
+                for (const [p, content] of currMap.entries()) {
+                  const oldContent = snapMap.get(p);
+                  if (oldContent !== content) {
+                    const oldLines = oldContent ? oldContent.split("\n") : [];
+                    const newLines = content.split("\n");
+                    let start = 0;
+                    while (start < oldLines.length && start < newLines.length && oldLines[start] === newLines[start]) {
+                      start++;
+                    }
+                    let endOld = oldLines.length - 1;
+                    let endNew = newLines.length - 1;
+                    while (endOld >= start && endNew >= start && oldLines[endOld] === newLines[endNew]) {
+                      endOld--;
+                      endNew--;
+                    }
+                    const removed = Math.max(0, endOld - start + 1);
+                    const added = Math.max(0, endNew - start + 1);
+                    changedFiles.push({ path: p, content, added, removed });
+                  }
+                }
+                for (const p of snapMap.keys()) {
+                  if (!currMap.has(p)) {
+                    changedFiles.push({ path: p, content: "", added: 0, removed: snapMap.get(p).split("\n").length });
+                  }
+                }
+              } catch {}
+
+              fix.files = changedFiles;
             }
 
             // Diff guard check if files present
@@ -183,16 +307,46 @@ export async function runNight({
                 item.status = "needs-human";
                 item.reason = `diff-guard rejected: ${dg.reasons.join(", ")}`;
                 store.log("diff-guard.rejected", { issue: item.issueKey, reasons: dg.reasons });
+                if (targetDir) {
+                  try {
+                    const fsMod = await import("node:fs");
+                    const pathMod = await import("node:path");
+                    const currMapSet = new Set();
+                    function walkCurr(dir) {
+                      for (const entry of fsMod.readdirSync(dir, { withFileTypes: true })) {
+                        const full = pathMod.join(dir, entry.name);
+                        if (entry.isDirectory()) {
+                          if (entry.name !== "node_modules" && entry.name !== ".git" && entry.name !== "runs") {
+                            walkCurr(full);
+                          }
+                        } else if (entry.isFile()) {
+                          currMapSet.add(pathMod.relative(targetDir, full));
+                        }
+                      }
+                    }
+                    walkCurr(targetDir);
+                    const snapMap = new Map(snapshotFiles.map(f => [f.path, f.content]));
+                    for (const sf of snapshotFiles) {
+                      fsMod.writeFileSync(pathMod.join(targetDir, sf.path), sf.content, "utf8");
+                    }
+                    for (const p of currMapSet) {
+                      if (!snapMap.has(p)) {
+                        try { fsMod.unlinkSync(pathMod.join(targetDir, p)); } catch {}
+                      }
+                    }
+                  } catch {}
+                }
                 if (gitReset && existsSync(".git")) {
                   resetWorktree(store, item.issueKey, gitReset);
-                  break;
                 }
+                break;
               }
             }
 
             if (!fix.ok) {
               item.reason = fix.retryLater ? "provider error (exit 75), retry later" : `tirion exit ${fix.exitCode}`;
               if (item.attempts >= maxAttempts) item.status = "needs-human";
+              restoreSnapshot(targetDir, snapshotFiles);
               if (gitReset && existsSync(".git") && item.status === "needs-human") {
                 resetWorktree(store, item.issueKey, gitReset);
               }
@@ -200,20 +354,54 @@ export async function runNight({
             }
 
             item.status = "verifying";
-            let v = await verifyWithFixed(verifier, state.queue, item.issueKey);
+            const testRunnerFn = targetDir ? () => runTargetTests({ cwd: targetDir }) : undefined;
+            let v = await verifier({ queue: state.queue, testRunner: testRunnerFn });
 
             // Rerun once if verifier tests fail on first try
             if (!v.tests.pass) {
               store.log("verifier.rerun", { issue: item.issueKey });
-              v = await verifyWithFixed(verifier, state.queue, item.issueKey);
+              v = await verifier({ queue: state.queue, testRunner: testRunnerFn });
             }
 
             store.log("verify", { issue: item.issueKey, tests: v.tests.pass ? "pass" : "fail", gate: v.gate });
             if (v.tests.pass) {
-              item.status = "fixed";
-              item.reason = "tirion fix + tests pass";
+              if (!dryRun && targetDir && githubClient) {
+                const prResult = await runPrGateFlow({
+                  issue: item,
+                  github: githubClient,
+                  sonar: {
+                    project: sonarProject,
+                    poll: pollImpl
+                  },
+                  files: fix.files,
+                  title: `Fix ${item.rule} in ${item.component}:${item.line}`,
+                  body: `Issue: ${item.issueKey}`,
+                  message: `Fix rule ${item.rule} in component:line`,
+                  branchSuffix: `${store.runId}-${item.attempts}`,
+                  log: (e, f) => store.log(e, f)
+                });
+                if (prResult.merged) {
+                  item.status = "fixed";
+                  item.prNumber = prResult.prNumber;
+                  item.prUrl = prResult.prUrl;
+                  item.reason = "tirion fix + tests pass + PR merged";
+                } else {
+                  item.status = "needs-human";
+                  item.reason = `PR gate failed (${prResult.gate?.status ?? "unknown"}) — restore & needs human`;
+                  restoreSnapshot(targetDir, snapshotFiles);
+                  if (gitReset && existsSync(".git")) {
+                    resetWorktree(store, item.issueKey, gitReset);
+                  }
+                }
+              } else {
+                item.status = "fixed";
+                item.reason = "tirion fix + tests pass";
+              }
             } else {
               item.reason = "tests failed after fix — revert branch, needs human";
+              if (targetDir && existsSync(".git") && gitReset) {
+                resetWorktree(store, item.issueKey, gitReset);
+              }
               if (item.attempts >= maxAttempts) item.status = "needs-human";
               if (gitReset && existsSync(".git") && item.status === "needs-human") {
                 resetWorktree(store, item.issueKey, gitReset);

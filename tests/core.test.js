@@ -40,7 +40,7 @@ test("tirion dry-run: plan only, no fix claimed", async () => {
   const issue = scoutLocal()[0];
   const r = await runTirion(issue, { dryRun: true });
   assert.equal(r.dryRun, true); assert.match(r.prompt, /Fix exactly one/);
-  assert.equal(r.command[0], "tirion"); assert.match(buildPrompt(issue), new RegExp(issue.rule.replace(":","\\:")));
+  assert.ok(r.command[0].endsWith("tirion")); assert.match(buildPrompt(issue), new RegExp(issue.rule.replace(":","\\:")));
 });
 test("dry-run night: checkpoint, log, honest counts, report matches", async () => {
   const runsDir = tmp();

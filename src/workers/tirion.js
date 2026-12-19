@@ -1,16 +1,18 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { homedir } from "node:os";
 import { scrubSecrets } from "../core/scrub.js";
 
 export function buildPrompt(issue) {
+  if (issue.rawPrompt) return issue.rawPrompt;
   const msg = scrubSecrets(issue.message ?? "");
   const truncatedMsg = msg.length > 300 ? msg.slice(0, 300) : msg;
   return [
     "Fix exactly one SonarQube issue and nothing else.",
     `Rule: ${issue.rule}  File: ${issue.component}${issue.line ? ":" + issue.line : ""}`,
     `Issue: ${truncatedMsg}`,
-    "Keep behaviour identical, add/adjust tests if needed, do not weaken lint/gate config.",
-    "Work on a branch for this issue, never commit directly to main.",
+    "edit ONLY named file, keep behaviour, do NOT commit/branch/push, no test/config edits, no NOSONAR",
   ].join("\n");
 }
 
@@ -19,14 +21,14 @@ export function buildPrompt(issue) {
 export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirion-result.json",
     timeoutMs = 8 * 60_100, cwd = process.cwd(), spawnImpl = spawn } = {}) {
   const prompt = buildPrompt(issue);
-  const binPath = "tirion";
+  const binPath = join(homedir(), ".local", "bin", "tirion");
 
   const argv = [
     "--build-provider-profile", "google",
     "--build-base-model", "gemini-flash-lite-latest",
     "--max-model-requests", "25",
     "--prompt", prompt,
-    "--prompt-permission-mode", "fail-on-ask",
+    "--prompt-permission-mode", "auto-approve-ask",
     "--format", "result-json",
     "--result-file", resultFile,
     ...(dryRun ? ["--dry-run"] : [])
@@ -91,9 +93,42 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       const findings = result?.findings?.length ?? result?.vortex?.findings ?? null;
       const phase = result?.vortex?.phase ?? result?.phase ?? null;
       const finalExit = isRateLimit ? 75 : exitCode;
-      const detail = scrubSecrets(combined.slice(-500));
-      const totalTokens = result?.usage?.totalTokens ?? result?.usage?.total_tokens ?? result?.tokens ?? null;
-      const usage = totalTokens != null ? { totalTokens } : null;
+      const detailRaw = scrubSecrets(combined.slice(-4000));
+      const detail = detailRaw.length > 4000 ? detailRaw.slice(0, 4000) : detailRaw;
+      
+      const extractUsage = obj => {
+        if (!obj || typeof obj !== "object") return null;
+        for (const [k, v] of Object.entries(obj)) {
+          if (/usage/i.test(k) && v && typeof v === "object") {
+            const u = v;
+            const inputTokens = u.inputTokens ?? u.input_tokens ?? u.promptTokens ?? u.prompt_tokens ?? null;
+            const outputTokens = u.outputTokens ?? u.output_tokens ?? u.completionTokens ?? u.completion_tokens ?? null;
+            const totalTokens = u.totalTokens ?? u.total_tokens ?? u.tokens ?? (inputTokens != null && outputTokens != null ? inputTokens + outputTokens : null);
+            if (inputTokens != null || outputTokens != null || totalTokens != null) {
+              return { ...(inputTokens != null ? { inputTokens } : {}), ...(outputTokens != null ? { outputTokens } : {}), ...(totalTokens != null ? { totalTokens } : {}) };
+            }
+          }
+          if (v && typeof v === "object") {
+            const nested = extractUsage(v);
+            if (nested) return nested;
+          }
+        }
+        return null;
+      };
+
+      const usage = extractUsage(result) || extractUsage({ stdoutData, stderrData }) || (() => {
+        const inMatch = combined.match(/(?:input[_\s]?tokens?|prompt[_\s]?tokens?)[^\d]*(\d+)/i);
+        const outMatch = combined.match(/(?:output[_\s]?tokens?|completion[_\s]?tokens?)[^\d]*(\d+)/i);
+        const totMatch = combined.match(/(?:total[_\s]?tokens?|tokens?)[^\d]*(\d+)/i);
+        if (inMatch || outMatch || totMatch) {
+          return {
+            ...(inMatch ? { inputTokens: Number(inMatch[1]) } : {}),
+            ...(outMatch ? { outputTokens: Number(outMatch[1]) } : {}),
+            ...(totMatch ? { totalTokens: Number(totMatch[1]) } : {})
+          };
+        }
+        return null;
+      })();
 
       resolve({
         ok: finalExit === 0 && phase !== "blocked" && (findings === null || findings === 0),
