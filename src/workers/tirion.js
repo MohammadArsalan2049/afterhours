@@ -211,11 +211,11 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       };
 
       const usage = extractUsage(result) || extractUsage({ stdoutData, stderrData }) || (() => {
-        const inMatch = combined.match(/(\d+)\s+input\s+and\s+(\d+)\s+output\s+tokens/i);
-        const outMatch = combined.match(/(\d+)\s+input\s+and\s+(\d+)\s+output\s+tokens/i);
+        const inMatch = combined.match(/(\d+) input and (\d+) output tokens/i);
+        const outMatch = combined.match(/(\d+) input and (\d+) output tokens/i);
         const totMatch = null;
-        const singleInMatch = combined.match(/(\d+)\s+input\s+tokens/i);
-        const singleOutMatch = combined.match(/(\d+)\s+output\s+tokens/i);
+        const singleInMatch = combined.match(/(\d+) input tokens/i);
+        const singleOutMatch = combined.match(/(\d+) output tokens/i);
         if (inMatch || outMatch || totMatch || singleInMatch || singleOutMatch) {
           const inputTokens = singleInMatch ? Number(singleInMatch[1]) : (inMatch ? Number(inMatch[1]) : null);
           const outputTokens = singleOutMatch ? Number(singleOutMatch[1]) : ((inMatch && inMatch[2]) ? Number(inMatch[2]) : (outMatch ? Number(outMatch[1]) : null));
