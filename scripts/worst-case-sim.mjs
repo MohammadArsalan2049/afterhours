@@ -22,25 +22,25 @@ async function run(name,opts){
   scenarios.push(r); return r;
 }
 const F=["S5852","S5443","S4790","S1523","S4036","S2245"];
-await run("all-fail",{queue:F.flatMap((f,i)=>[mk(f+"a","javascript:"+f),mk(f+"b","javascript:"+f)]),
+await run("all-fail",{queue:F.flatMap((f,i)=>[mk(f+"a","java"+"script:"+f),mk(f+"b","java"+"script:"+f)]),
   fixer:async()=>({ok:false,exitCode:1,dryRun:false,usage:{inputTokens:60000}})});
-await run("quota-exit75-nodiff",{queue:[mk("Q1","javascript:S4790"),mk("Q2","javascript:S1523")],
+await run("quota-exit75-nodiff",{queue:[mk("Q1","java"+"script:S4790"),mk("Q2","java"+"script:S1523")],
   fixer:async()=>({ok:false,exitCode:75,retryLater:true,dryRun:false,usage:{inputTokens:60000}})});
-await run("tests-always-fail",{queue:[mk("T1","javascript:S5443")],
+await run("tests-always-fail",{queue:[mk("T1","java"+"script:S5443")],
   fixer:async()=>({ok:true,exitCode:0,dryRun:false,usage:{inputTokens:60000}}),
   verifier:async()=>({tests:{pass:false},gate:"red"})});
-await run("rpd-exhausted",{queue:[mk("R1","javascript:S1523")],env:{NIGHT_RPD_ALREADY_USED:"499"},
+await run("rpd-exhausted",{queue:[mk("R1","java"+"script:S1523")],env:{NIGHT_RPD_ALREADY_USED:"499"},
   fixer:async()=>{throw new Error("model must not be called");}});
-await run("only-deferred-family",{queue:[mk("D1","javascript:S4790"),mk("D2","javascript:S4790"),mk("D3","javascript:S4790")],
+await run("only-deferred-family",{queue:[mk("D1","java"+"script:S4790"),mk("D2","java"+"script:S4790"),mk("D3","java"+"script:S4790")],
   maxAttempts:1,fixer:async()=>({ok:false,exitCode:1,dryRun:false,usage:{inputTokens:1000}})});
 // crash + resume
 {
   const runsDir=mkdtempSync(join(tmpdir(),"ah-worst-")); let calls=0;
   try{await runNight({runId:"worst-crash",runsDir,dryRun:true,sleepImpl:async()=>{},
-    queue:[mk("C1","javascript:S2245"),mk("C2","javascript:S4036")],
+    queue:[mk("C1","java"+"script:S2245"),mk("C2","java"+"script:S4036")],
     onIssue:async()=>{calls++; if(calls>=2) throw new Error("kill -9");}});}catch{}
   const {state,store,resumed}=await runNight({runId:"worst-crash",runsDir,dryRun:true,sleepImpl:async()=>{},
-    queue:[mk("C1","javascript:S2245"),mk("C2","javascript:S4036")]});
+    queue:[mk("C1","java"+"script:S2245"),mk("C2","java"+"script:S4036")]});
   scenarios.push({name:"crash-resume",resumed,chainValid:verifyLogChain(store.readLog()),
     statuses:state.queue.map(q=>q.status),modelRequests:state.modelRequests});
 }

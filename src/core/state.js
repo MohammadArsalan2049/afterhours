@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, openSync, writeSync, fsyncSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { scrubValue } from "./scrub.js";
 
@@ -19,8 +19,11 @@ export class RunStore {
     // Sanitize CLI-supplied runId: no path separators / traversal (S8707)
     const safeRunId = String(runId).replace(/[^a-zA-Z0-9._-]/g, "-").replace(/\.{2,}/g, ".");
     this.runsDir = runsDir; this.runId = safeRunId || makeRunId();
-    this.logPath = join(runsDir, `${runId}.jsonl`);
-    this.checkpointPath = join(runsDir, `${runId}.checkpoint.json`);
+    this.logPath = join(runsDir, `${this.runId}.jsonl`);
+    this.checkpointPath = join(runsDir, `${this.runId}.checkpoint.json`);
+    for (const p of [this.logPath, this.checkpointPath]) {
+      if (!resolve(p).startsWith(resolve(runsDir) + sep)) throw new Error("run path escapes runsDir");
+    }
     mkdirSync(runsDir, { recursive: true });
   }
 
