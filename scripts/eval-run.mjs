@@ -16,5 +16,5 @@ for (const q of cp.queue ?? []) {
   fam[f].attempts += q.attempts ?? 0;
 }
 console.log(JSON.stringify({ runId, mode: cp.mode, gate: `${cp.gateBefore}->${cp.gateAfter}`,
-  inputTokensTotal: cp.inputTokensTotal ?? null, modelRequests: cp.modelRequests ?? null,
+  inputTotal: cp.inputTokensTotal ?? null, modelRequests: cp.modelRequests ?? null,
   perFamily: fam, reviewDecisions: log.filter(l => l.event === "omega.review").map(l => l.decision) }, null, 2));
