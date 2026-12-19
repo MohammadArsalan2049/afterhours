@@ -1,0 +1,9 @@
+# Claude review 19 Dec 2026 (via Arsalan's Claude, chat a02cdb30)
+Full text in main chat handoff 02:24 IST. Key verdicts:
+- Don't make tonight official run; 1-2h shakedown first, pull-the-plug separate rehearsal, official run after clean shakedown (room till 23rd).
+- Risks: Omega deterministic = script runner (add real agent step: triage/rank or report summary; Omega reads Sonar itself, hands Tirion payload); seeded local issues look faked (use separate target repo with own Sonar project genuinely flagged, keep afterhours main green, label fixture mode, never in official run); authorship audit (Tirion writes every change incl cli.js fix, README lists all AI tools); gate gaming (diff guard: reject NOSONAR/sonar config/.github/test edits, cap diff 3 files/60 lines, rule whitelist); merge only after PR gate OK (poll qualitygates project_status?pullRequest=N); 6h fragility (queue must span 6h, daemon re-poll+idle, pace ~12min/fix); quota (measure req/fix, budget 25/attempt, 2 attempts, stop ~80% daily cap, 429 backoff+jitter, sleep till reset).
+- Guards essential: Tirion hard timeout kill process group ~8min, atomic checkpoint fsync+rename, idempotent PR/branch lookup, git reset per step + single-instance lock, supervisor Restart=always, secret scrubbing, test rerun-once.
+- Logging: append-only fsynced, hash-chain prev line, heartbeat separate process, corroborate GitHub/Sonar timestamps.
+- Evidence chain per issue: Sonar key/rule -> Omega step -> Tirion prompt -> Tirion commit (Issue: trailer) -> PR -> Sonar PR gate OK -> merge -> issue closed. Morning report: timeline, Sonar before/after from Sonar, commit links, failed attempts, request spend, gate history. Needs-human as GitHub issues.
+- Modules: skip both, polish core; PR-gate polling covers babysitting.
+- Demo script ~20/40/60/40s, pre-record, never dry-run as proof. README: AI tools, setup, licence, log verification. Feedback form.
