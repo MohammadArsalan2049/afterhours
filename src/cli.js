@@ -18,8 +18,6 @@ if (cmd === "doctor") {
   let gitVersion = "MISSING";
   if (existsSync("/usr/bin/git")) {
     try { gitVersion = execFileSync("/usr/bin/git", ["--version"]).toString().trim(); } catch {}
-  } else {
-    try { gitVersion = execFileSync("git", ["--version"]).toString().trim(); } catch {}
   }
   console.log("git", gitVersion);
 

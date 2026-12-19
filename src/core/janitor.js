@@ -1,4 +1,5 @@
 import { RunStore, newState, counts, DONE, nowIso } from "./state.js";
+import { randomInt } from "node:crypto";
 import { scoutLocal, scoutSonar } from "./scout.js";
 import { verify } from "./verifier.js";
 import { runTirion } from "../workers/tirion.js";
@@ -7,7 +8,19 @@ import { openSync, writeSync, fsyncSync, readFileSync, existsSync, unlinkSync } 
 import { execFile } from "node:child_process";
 import { join } from "node:path";
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+function resetWorktree(store, issueKey, gitReset) {
+  if (gitReset && existsSync(".git")) {
+    try {
+      execFile("/usr/bin/git", ["reset", "--hard"], () => {});
+      execFile("/usr/bin/git", ["clean", "-fd", "-e", "runs", "-e", "reports"], () => {});
+      store.log("git.reset", { issue: issueKey });
+    } catch {}
+  }
+}
+function verifyWithFixed(verifier, queue, issueKey) {
+  const qmap = queue.map(q => q.issueKey === issueKey ? { ...q, status: "fixed" } : q);
+  return verifier({ queue: qmap });
+}
 
 class JanitorLock {
   constructor(lockPath = "runs/.janitor.lock") {
@@ -114,7 +127,7 @@ export async function runNight({
             if (fix.retryLater) {
               const attemptNum = item.attempts;
               const backoffSec = Math.min(900, 60 * Math.pow(2, Math.max(0, attemptNum - 1)));
-              const jitter = Math.random() * 10;
+              const jitter = randomInt(0, 10000) / 1000;
               const sleepMs = (backoffSec + jitter) * 1000;
               store.log("quota.backoff", { issue: item.issueKey, attempt: attemptNum, backoffSec });
               await sleep(paceMs ? Math.max(paceMs, sleepMs) : sleepMs);
@@ -134,13 +147,9 @@ export async function runNight({
                 item.reason = `diff-guard rejected: ${dg.reasons.join(", ")}`;
                 store.log("diff-guard.rejected", { issue: item.issueKey, reasons: dg.reasons });
                 if (gitReset && existsSync(".git")) {
-                  try {
-                    execFile("git", ["reset", "--hard"], () => {});
-                    execFile("git", ["clean", "-fd", "-e", "runs", "-e", "reports"], () => {});
-                    store.log("git.reset", { issue: item.issueKey });
-                  } catch {}
+                  resetWorktree(store, item.issueKey, gitReset);
+                  break;
                 }
-                break;
               }
             }
 
@@ -148,24 +157,18 @@ export async function runNight({
               item.reason = fix.retryLater ? "provider error (exit 75), retry later" : `tirion exit ${fix.exitCode}`;
               if (item.attempts >= maxAttempts) item.status = "needs-human";
               if (gitReset && existsSync(".git") && item.status === "needs-human") {
-                try {
-                  execFile("git", ["reset", "--hard"], () => {});
-                  execFile("git", ["clean", "-fd", "-e", "runs", "-e", "reports"], () => {});
-                  store.log("git.reset", { issue: item.issueKey });
-                } catch {}
+                resetWorktree(store, item.issueKey, gitReset);
               }
               continue;
             }
 
             item.status = "verifying";
-            let v = await verifier({ queue: state.queue.map(q =>
-              q.issueKey === item.issueKey ? { ...q, status: "fixed" } : q) });
+            let v = await verifyWithFixed(verifier, state.queue, item.issueKey);
 
             // Rerun once if verifier tests fail on first try
             if (!v.tests.pass) {
               store.log("verifier.rerun", { issue: item.issueKey });
-              v = await verifier({ queue: state.queue.map(q =>
-                q.issueKey === item.issueKey ? { ...q, status: "fixed" } : q) });
+              v = await verifyWithFixed(verifier, state.queue, item.issueKey);
             }
 
             store.log("verify", { issue: item.issueKey, tests: v.tests.pass ? "pass" : "fail", gate: v.gate });
@@ -176,11 +179,7 @@ export async function runNight({
               item.reason = "tests failed after fix — revert branch, needs human";
               if (item.attempts >= maxAttempts) item.status = "needs-human";
               if (gitReset && existsSync(".git") && item.status === "needs-human") {
-                try {
-                  execFile("git", ["reset", "--hard"], () => {});
-                  execFile("git", ["clean", "-fd", "-e", "runs", "-e", "reports"], () => {});
-                  store.log("git.reset", { issue: item.issueKey });
-                } catch {}
+                resetWorktree(store, item.issueKey, gitReset);
               }
             }
           }
