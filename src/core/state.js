@@ -1,6 +1,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, openSync, writeSync, fsyncSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
+import { scrubValue } from "./scrub.js";
 
 export const nowIso = () => new Date().toISOString();
 export function makeRunId(date = new Date()) {
@@ -29,7 +30,8 @@ export class RunStore {
 
   log(event, fields = {}) {
     const prevHash = this.getLastHash();
-    const entryData = { ts: nowIso(), run: this.runId, event, ...fields };
+    const scrubbedFields = scrubValue(fields);
+    const entryData = { ts: nowIso(), run: this.runId, event, ...scrubbedFields };
     const hash = computeHash(prevHash, entryData);
     const lineObj = { prevHash, ...entryData, hash };
     const lineStr = JSON.stringify(lineObj) + "\n";

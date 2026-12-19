@@ -1,0 +1,104 @@
+# SonarQube before/after proof — baseline (19 Dec 2026)
+
+Baseline pulled **2026-12-19T00:43:45Z** (06:13 IST) from the SonarQube
+Cloud **public API, no token**, before any live shakedown or official
+unattended run. Full raw responses are saved in
+[`reports/sonar-baseline-19dec.json`](../reports/sonar-baseline-19dec.json).
+Re-pull the exact URLs below after the run and diff against that file —
+that is the before/after proof. Do not hand-edit the numbers.
+
+Organisation: `mohammadarsalan2049` · Analysis mode: automatic analysis
+(no coverage measure is returned under automatic analysis, so no coverage
+number is claimed anywhere).
+
+## Baseline numbers
+
+| | `MohammadArsalan2049_afterhours` | `MohammadArsalan2049_afterhours-target` |
+|---|---|---|
+| Quality gate | **OK (passed / green)** | **ERROR (failed / red)** |
+| Open issues | **0** | **32** |
+| Bugs / vulnerabilities / code smells | 0 / 0 / 0 | 0 / 32 / 0 |
+| Security hotspots | 0 | 0 |
+| NCLOC | 1128 | 684 |
+| Duplicated lines density | 0.0% | 0.0% |
+| Reliability / security / maintainability rating | 1.0 / 1.0 / 1.0 | 1.0 / **4.0** / 1.0 |
+| Latest analysis | 2026-12-19T00:25:27+0000 | 2026-12-19T00:36:51+0000 |
+| Analysed revision | `845c0f461487498a911109475c66c1acf6fef3c4` | `4054284c171f544e72681d78d5db8447b061109e` |
+| Analyses to date | 14 | 3 |
+
+Gate conditions: afterhours passes all five (new reliability 1, new
+security 1, new maintainability 1, new duplication 0.0 ≤ 3, hotspots
+reviewed 100%). The target fails exactly one: **new security rating 4 >
+threshold 1** — the seeded security flaws doing their job. Its gate is
+supposed to be red before the run; turning it green by fixing issues (not
+by weakening the gate) is the point of the overnight janitor.
+
+## Target open issues by rule and severity (32 total, all vulnerabilities)
+
+| Rule | Count | What it is |
+|---|---:|---|
+| `javascript:S5852` | 8 | Regex vulnerable to exponential backtracking (ReDoS) |
+| `javascript:S5443` | 6 | Publicly writable directories used unsafely |
+| `javascript:S4036` | 6 | `PATH` may contain writable directories |
+| `javascript:S4790` | 4 | Weak hash algorithm in a sensitive context |
+| `javascript:S2245` | 4 | Pseudorandom number generator in a security context |
+| `javascript:S1523` | 4 | Dynamic code injection/execution (`eval`-style) |
+
+Severity: **22 CRITICAL, 4 MAJOR, 6 MINOR** (0 BLOCKER, 0 INFO).
+By file: `src/reports.js` 12, `src/orders.js` 6, `src/billing.js` 5,
+`src/users.js` 5, `src/auth.js` 4. The full issue list (keys, lines,
+messages) is in the baseline JSON under
+`projects.MohammadArsalan2049_afterhours-target.open_issues`.
+
+Disclosure: this legacy code was **written to contain realistic
+Sonar-detectable flaws** (see both READMEs). The Sonar issues themselves
+are real — genuinely detected by SonarQube Cloud on the pushed code, with
+real rule keys — and the fixes have to be real code changes that pass the
+target's behaviour tests and the PR quality gate. Expected outcome is
+**15–20 of the 32 fixed** in the official run, the rest honestly parked
+as needs-human (see README "What failed / what happens then").
+
+## Exact API URLs to re-pull after the run
+
+For each project `P` in `MohammadArsalan2049_afterhours` and
+`MohammadArsalan2049_afterhours-target`:
+
+```text
+https://sonarcloud.io/api/qualitygates/project_status?projectKey=P
+https://sonarcloud.io/api/issues/search?componentKeys=P&resolved=false&ps=500&facets=rules,severities,types
+https://sonarcloud.io/api/measures/component?component=P&metricKeys=ncloc,bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density,reliability_rating,security_rating,sqale_rating,alert_status,violations
+https://sonarcloud.io/api/project_analyses/search?project=P&ps=100
+https://sonarcloud.io/api/components/show?component=P
+```
+
+Per-PR gate (the merge gate; replace `N` with the PR number):
+
+```text
+https://sonarcloud.io/api/qualitygates/project_status?projectKey=MohammadArsalan2049_afterhours-target&pullRequest=N
+```
+
+Re-pull commands (same shape as the baseline pull):
+
+```bash
+for P in MohammadArsalan2049_afterhours MohammadArsalan2049_afterhours-target; do
+  curl -sS "https://sonarcloud.io/api/qualitygates/project_status?projectKey=$P"
+  curl -sS "https://sonarcloud.io/api/issues/search?componentKeys=$P&resolved=false&ps=500&facets=rules,severities,types"
+  curl -sS "https://sonarcloud.io/api/measures/component?component=$P&metricKeys=ncloc,bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density,reliability_rating,security_rating,sqale_rating,alert_status,violations"
+  curl -sS "https://sonarcloud.io/api/project_analyses/search?project=$P&ps=100"
+  curl -sS "https://sonarcloud.io/api/components/show?component=$P"
+done
+```
+
+## How to read the after-run proof
+
+1. Target open-issue total should drop from 32 by the number of merged
+   fixes; every drop should match a merged PR and a closed issue key in
+   the morning report. A drop with no matching PR is a red flag, not a win.
+2. Target gate should move ERROR → OK only if the new-security-rating
+   condition actually clears; if some CRITICAL issues remain needs-human,
+   the gate may honestly stay red — report that, don't weaken the gate.
+3. Afterhours gate should stay OK with 0 open issues throughout.
+4. Analysis dates/revisions must line up with the run window and the
+   merged commit SHAs; cross-check against the hash-chained run log.
+5. Save the after-run pull as `reports/sonar-after-<date>.json` in the
+   same shape as the baseline file.

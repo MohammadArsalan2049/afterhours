@@ -30,42 +30,121 @@ heartbeats. Single-instance lock, per-Tirion-call hard timeout (process-group
 kill), 429/quota backoff with jitter, ~12 min pacing, daemon re-poll/idle
 until the configured duration ends.
 
-## AI tools used (honest list)
+## Seeded target disclosure (plain)
 
-- **Tirion** (Sonar) — **main builder / coding agent**. Every `src/` code
-  change is written by Tirion headless (`tirion --prompt`), including fixes
-  to this repo's own Sonar issues.
+The overnight queue lives in a separate repo,
+[`afterhours-target`](https://github.com/MohammadArsalan2049/afterhours-target).
+**That legacy code was written to contain realistic Sonar-detectable
+flaws** — weak hashes, `eval`-style dynamic execution, ReDoS-prone
+regexes, unsafe temp/PATH handling, pseudorandom tokens — so there is a
+real queue to work overnight. **The Sonar issues themselves are real:**
+SonarQube Cloud genuinely detects them on the pushed code (32 open
+vulnerabilities, gate red — baseline in `docs/sonar-proof.md`), with real
+rule keys, and every fix must be a real code change that keeps the
+target's behaviour tests green and passes the Sonar PR quality gate.
+Nothing about the detection, the gate, or the fixes is faked; what is
+seeded is the flawed legacy code itself, and it is disclosed here, in the
+target README, and in the demo. A local `target-seed/sample-app/` fixture
+also exists for dry rehearsals, labelled `fixture-local` in logs and
+never used in the official run.
+
+## AI tools used (honest list, with exceptions)
+
+Full commit-by-commit audit: `docs/authorship-audit.md`. Note that every
+commit shows Arsalan's GitHub account as author because pushes go through
+it — attribution below is from commit messages and project docs, not the
+git author field.
+
+- **Tirion** (Sonar) — **main builder / coding agent**. Post-core `src/`
+  fixes and wiring are written by Tirion headless (`tirion --prompt`),
+  including fixes to this repo's own Sonar issues, and every fix in the
+  overnight run goes through Tirion. It also expanded the seeded target.
+- **Exception — initial scaffold/core:** the first core commit (`71932e3`,
+  scout/janitor/verifier/report) was built by **Muse** on 19 Dec 2026,
+  before Tirion took over `src/`. An earlier version of this README
+  claimed every `src/` change was Tirion's; that was wrong for the core
+  commit and is corrected here.
+- **Muse** — orchestration, config files, tests, docs, evidence, this
+  audit, and manual git operations (repo creation, chunked pushes, moving
+  the target copy out) via the GitHub connector under Arsalan's account.
 - **Omega** (Future AGI, `@future-agi/omega-*` 1.4.2) — agent workflow
   runtime the agents run on.
 - **Gemini Flash-Lite** (free tier) — model behind Tirion; key lives only in
   Tirion's protected credential store, never in this repo.
-- **Claude** — architecture review only (19 Dec review + second review
-  pending); writes no code.
-- **Muse** — orchestration, docs, tests, evidence; writes no `src/` code.
+- **Claude** — architecture review only (19 Dec review + second review,
+  both done); writes no code, makes no commits.
 - **SonarQube Cloud** — issue queue + quality gate = merge gate. Gate is
   never weakened; diff guard rejects `NOSONAR`, Sonar/gate config edits,
   test deletions/skips and oversized diffs.
 
-## Status (19 Dec 2026, pre-second-review)
+## Status (19 Dec 2026, after second review)
 
-- SonarQube Cloud: org `mohammadarsalan2049`, project
-  `MohammadArsalan2049_afterhours`, automatic analysis, **quality gate
-  PASSED** on main; 1 minor issue (S4036) fixed locally by Tirion, pending
-  re-scan after push.
-- Tests: 21/21 core+hardening, 6/6 seeded target.
-- Dry-run + kill/resume rehearsals done with real logs in `runs/`.
-- **Not yet:** live shakedown and the genuine ≥6h unattended run — both wait
-  for Claude's second review go-ahead. No faked logs, ever.
+- **Target repo done:** `afterhours-target` is its own repo + SonarQube
+  project (`MohammadArsalan2049_afterhours-target`), gate **red (ERROR)**,
+  **32 open issues** (all vulnerabilities: 22 CRITICAL, 4 MAJOR, 6 MINOR),
+  684 NCLOC. Baseline pulled from the public API:
+  `docs/sonar-proof.md` + `reports/sonar-baseline-19dec.json`.
+- **This repo:** SonarQube project `MohammadArsalan2049_afterhours`,
+  automatic analysis, **quality gate PASSED, 0 open issues**, 1128 NCLOC
+  (same baseline pull).
+- **Second review done** (`docs/claude-second-review-19dec.md`):
+  shakedown is a **conditional GO** — one supervised live PR end-to-end
+  first, confirm Sonar actually analyses PRs under automatic analysis and
+  that the gate evaluates the fixed file; official ≥6h run is **NO-GO
+  until a clean shakedown with ≥3 merged fixes**.
+- Tests: 31/31 core+hardening+second-review; seeded target 72/72;
+  behaviour tests in `afterhours-target/test/app.test.js`.
+- Dry-run + kill/resume rehearsals done with real logs in `runs/`
+  (labelled rehearsals, never presented as the official run).
+- **No live run yet:** no shakedown, no official unattended run, no live
+  PR merged by the janitor at the time of writing. No faked logs, ever.
+- **Expected outcome, honestly:** fix **15–20 of the 32** target issues in
+  the official run; the rest park as **needs-human** with reasons in the
+  morning report. That is a forecast, not a promise — the morning report
+  will state the real numbers.
 
-## Fixture / target disclosure
+## Incident: our own gate went red, then green again
 
-`target-seed/sample-app/` is a **disclosed seeded fixture** with deliberately
-planted code smells for local/dry rehearsals. Fixture mode is labelled
-`fixture-local` in logs and is **never** used in the official run. The
-official run targets real SonarQube-reported issues. Plan: move the seeded
-app to its own repo + Sonar project so Sonar genuinely flags it (see
-`target-seed/TARGET-REPO-SETUP.md`); that step needs the repo owner's
-authorization.
+AfterHours' own Sonar gate has already failed once and been fixed without
+weakening anything. From the Sonar analysis history: the gate went
+**Red at `b5ece93`** (18 Dec 21:53 UTC, "Duplicated Lines (%) on New Code
+> 3") while a standalone copy of the seeded target still lived inside this
+  repo, stayed red through the wiring commits, and returned to **Green at
+  `1f6fd35`** (19 Dec 00:24 UTC) as that copy was moved out into the
+  separate `afterhours-target` repo. Separately, Tirion fixed this repo's
+  own flagged issues (`bcb9a29` S8786 regexes, `6a60c4f` crypto jitter /
+  absolute exec paths / dedupe). Current state: gate passed, 0 open
+  issues. The target repo's gate is red on purpose (seeded flaws, above);
+  the janitor's job is to turn it green by fixing issues, never by
+  loosening the gate.
+
+## What failed / what happens then
+
+- **Diff guard rejects a fix** (`NOSONAR`, Sonar/gate/CI config edits,
+  test edits/skips/deletions, oversized diff, non-whitelisted rule): the
+  issue parks as **needs-human** with the rejection reasons logged; no PR
+  is merged from a rejected diff.
+- **Tests fail after a fix:** verifier reruns once (flake guard); still
+  failing counts as a failed attempt. Max 2 attempts per issue, then
+  needs-human — the loop moves on instead of grinding one issue all night.
+- **Sonar PR gate not OK** (red or timeout): PR is closed, not merged,
+  issue parks as needs-human. Merge only ever happens on gate OK.
+- **Tirion/provider error or quota (429):** the worker reports
+  retry-later, the janitor backs off with jitter; a token limiter
+  (250k TPM, 30% headroom, rolling 60s window) logs explicit
+  `quota_wait` and waits instead of failing. ~12 min pacing between fixes keeps the free-tier token budget
+  (TPM is the binding limit) from being blown in the first hour.
+- **Crash / kill mid-issue:** checkpoint after every issue (atomic
+  tmp+fsync+rename); restart resumes and never redoes finished work.
+  Single-instance lock stops two janitors running at once.
+- **Needs-human queue:** unfinished issues end with status + reason in
+  checkpoint/morning report and are filed as GitHub issues (rule,
+  attempts, diff-guard/gate reason) when a GitHub client is wired;
+  filing is once-only across resumes.
+- **Any human touch inside the official window restarts the unattended
+  clock.** Branch protection requiring the Sonar check (no admin bypass)
+  is set before the window, never adjusted mid-run to unblock a merge
+  (see `docs/branch-protection.md`).
 
 ## Run it
 
@@ -74,7 +153,7 @@ authorization.
 # Tirion protected store (tirion auth set google)
 npm install
 npm run doctor        # node/git/tirion/omega/sonar/key/queue check
-npm test              # 21 tests incl. kill/resume, diff guard, PR gate
+npm test              # 31 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
 npm run scout         # ranked fixture queue (labelled)
 npm run night         # dry-run night (checkpoint + runs/*.jsonl)
 npm run night:omega   # same inside Omega workflow (scout→triage→janitor→report)
@@ -94,8 +173,13 @@ times. Checkpoint: `runs/<id>.checkpoint.json`. Morning report:
 ## Submission evidence
 
 - SonarQube Cloud: https://sonarcloud.io/summary/overall?id=MohammadArsalan2049_afterhours&branch=main
+  and target https://sonarcloud.io/summary/overall?id=MohammadArsalan2049_afterhours-target&branch=main
+- Sonar before/after proof: `docs/sonar-proof.md` (baseline
+  `reports/sonar-baseline-19dec.json`, exact API URLs to re-pull)
+- Authorship audit: `docs/authorship-audit.md` · Branch protection:
+  `docs/branch-protection.md` · Demo script: `docs/demo-script.md`
 - Run logs: `runs/` · Morning reports: `reports/`
-- Demo video (≤3 min): pending recording of real runs
+- Demo video (≤3 min): script ready, pending recording of real runs
 
 ## Licence
 

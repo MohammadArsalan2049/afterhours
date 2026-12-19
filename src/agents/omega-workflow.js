@@ -11,38 +11,72 @@ import { RunStore } from "../core/state.js";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { runTirion } from "../workers/tirion.js";
+import { applyTriage, deterministicTriage } from "../core/triage.js";
+
+export { applyTriage };
 
 const tool = (name, description, execute) => ({
   name, description, mutating: name !== "afterhours_scout" && name !== "afterhours_triage",
   inputSchema: { type: "object", properties: {}, additionalProperties: true }, execute });
 
 export function buildOmegaWorkflow(opts = {}) {
+  const shared = { issues: null, triage: null };
+
   const scout = tool("afterhours_scout", "Rank the Sonar issue queue (Sonar public API with fixture fallback)",
     async () => {
-      const issues = await scoutSonar({ token: opts.token, org: opts.org, project: opts.project, fetchImpl: opts.fetchImpl });
-      return { queueLength: issues.length, top: issues.slice(0, 5).map(i => i.issueKey) };
+      const issues = (opts.env?.SONAR_TOKEN && opts.env?.SONAR_ORG && opts.env?.SONAR_PROJECT)
+        ? await scoutSonar({ token: opts.env.SONAR_TOKEN, org: opts.env.SONAR_ORG, project: opts.env.SONAR_PROJECT, fetchImpl: opts.fetchImpl })
+        : await scoutSonar({ token: opts.token, org: opts.org, project: opts.project, fetchImpl: opts.fetchImpl });
+      shared.issues = issues;
+      return { queueLength: issues.length, top: issues.slice(0, 5).map(i => i.issueKey), issues };
     });
 
   const triage = tool("afterhours_triage", "Triage Sonar issues via Tirion headless prompt or deterministic dry-run",
     async (input = {}) => {
-      const issues = input.issues || [];
+      const issues = shared.issues ?? input.issues ?? [];
       const dryRun = opts.dryRun !== false;
       if (dryRun) {
-        const ranked = [...issues].sort((a, b) =>
-          ((a.effortMinutes ?? 30) - (b.effortMinutes ?? 30)) ||
-          a.issueKey.localeCompare(b.issueKey)
-        ).map(i => i.issueKey);
-        return { mode: "dry-run-deterministic", ranked };
+        shared.triage = deterministicTriage(issues);
+        return { mode: shared.triage.mode, ranked: shared.triage.rankedKeys, skipped: shared.triage.skipKeys };
       }
-      const prompt = `Rank the following issues in priority order:\n${JSON.stringify(issues, null, 2)}`;
-      const res = await runTirion({ rule: "triage", component: "workflow", message: prompt }, { dryRun: false, ...opts });
-      return { mode: "live", res };
+      const compactIssues = issues.map(i => ({
+        issueKey: i.issueKey,
+        rule: i.rule,
+        severity: i.severity,
+        effortMinutes: i.effortMinutes
+      }));
+      const prompt = `Rank and triage the following issues. Return JSON only in format {"ranked":["issueKey1","issueKey2",...],"skip":[{"issueKey":"...","reason":"..."}]}:\n${JSON.stringify(compactIssues, null, 2)}`;
+      try {
+        const res = await runTirion({ rule: "triage", component: "workflow", message: prompt }, { dryRun: false, ...opts });
+        const text = res.detail ?? '';
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) {
+          const parsed = JSON.parse(match[0]);
+          shared.triage = {
+            mode: 'live',
+            rankedKeys: parsed.ranked ?? [],
+            skipKeys: parsed.skip ?? []
+          };
+        } else {
+          throw new Error("No JSON block found");
+        }
+      } catch {
+        shared.triage = {
+          ...deterministicTriage(issues),
+          mode: 'live-fallback-deterministic'
+        };
+      }
+      return { mode: shared.triage.mode, ranked: shared.triage.rankedKeys, skipped: shared.triage.skipKeys };
     });
 
   const janitor = tool("afterhours_janitor",
     "Run checkpointed fix/verify loop (Tirion per issue; dry-run without key)",
     async () => {
-      const { state } = await runNight(opts);
+      const { state } = await runNight({
+        ...opts,
+        queue: shared.issues ?? undefined,
+        triage: shared.triage ?? undefined
+      });
       return { runId: state.runId, mode: state.mode, gateAfter: state.gateAfter,
         queue: state.queue.length };
     });

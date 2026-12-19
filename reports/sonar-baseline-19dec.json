@@ -1,0 +1,2158 @@
+{
+  "pulled_at_utc": "2026-12-19T00:43:45Z",
+  "source": "SonarQube Cloud public API (sonarcloud.io), no token",
+  "organization": "mohammadarsalan2049",
+  "note": "Baseline before any live shakedown or official unattended run. Re-pull the same URLs after the run for before/after proof (see docs/sonar-proof.md).",
+  "projects": {
+    "MohammadArsalan2049_afterhours": {
+      "quality_gate": {
+        "url": "https://sonarcloud.io/api/qualitygates/project_status?projectKey=MohammadArsalan2049_afterhours",
+        "response": {
+          "projectStatus": {
+            "status": "OK",
+            "conditions": [
+              {
+                "status": "OK",
+                "metricKey": "new_reliability_rating",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "1",
+                "actualValue": "1"
+              },
+              {
+                "status": "OK",
+                "metricKey": "new_security_rating",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "1",
+                "actualValue": "1"
+              },
+              {
+                "status": "OK",
+                "metricKey": "new_maintainability_rating",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "1",
+                "actualValue": "1"
+              },
+              {
+                "status": "OK",
+                "metricKey": "new_duplicated_lines_density",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "3",
+                "actualValue": "0.0"
+              },
+              {
+                "status": "OK",
+                "metricKey": "new_security_hotspots_reviewed",
+                "comparator": "LT",
+                "periodIndex": 1,
+                "errorThreshold": "100",
+                "actualValue": "100.0"
+              }
+            ],
+            "periods": [
+              {
+                "index": 1,
+                "mode": "previous_version",
+                "date": "2026-12-18T20:24:20+0000"
+              }
+            ],
+            "ignoredConditions": false
+          }
+        }
+      },
+      "open_issues": {
+        "url": "https://sonarcloud.io/api/issues/search?componentKeys=MohammadArsalan2049_afterhours&resolved=false&ps=500&facets=rules,severities,types",
+        "response": {
+          "total": 0,
+          "p": 1,
+          "ps": 500,
+          "paging": {
+            "pageIndex": 1,
+            "pageSize": 500,
+            "total": 0
+          },
+          "effortTotal": 0,
+          "debtTotal": 0,
+          "issues": [],
+          "components": [],
+          "organizations": [],
+          "facets": [
+            {
+              "property": "severities",
+              "values": [
+                {
+                  "val": "INFO",
+                  "count": 0
+                },
+                {
+                  "val": "MINOR",
+                  "count": 0
+                },
+                {
+                  "val": "MAJOR",
+                  "count": 0
+                },
+                {
+                  "val": "CRITICAL",
+                  "count": 0
+                },
+                {
+                  "val": "BLOCKER",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "property": "types",
+              "values": [
+                {
+                  "val": "CODE_SMELL",
+                  "count": 0
+                },
+                {
+                  "val": "BUG",
+                  "count": 0
+                },
+                {
+                  "val": "VULNERABILITY",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "property": "rules",
+              "values": []
+            }
+          ]
+        }
+      },
+      "measures": {
+        "url": "https://sonarcloud.io/api/measures/component?component=MohammadArsalan2049_afterhours&metricKeys=ncloc,bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density,reliability_rating,security_rating,sqale_rating,alert_status,violations",
+        "response": {
+          "component": {
+            "id": "AaKK05kK_PbgrleuI_W9",
+            "key": "MohammadArsalan2049_afterhours",
+            "name": "afterhours",
+            "qualifier": "TRK",
+            "measures": [
+              {
+                "metric": "reliability_rating",
+                "value": "1.0",
+                "bestValue": true
+              },
+              {
+                "metric": "alert_status",
+                "value": "OK"
+              },
+              {
+                "metric": "bugs",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "duplicated_lines_density",
+                "value": "0.0",
+                "bestValue": true
+              },
+              {
+                "metric": "code_smells",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "security_rating",
+                "value": "1.0",
+                "bestValue": true
+              },
+              {
+                "metric": "violations",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "ncloc",
+                "value": "1128"
+              },
+              {
+                "metric": "vulnerabilities",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "security_hotspots",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "sqale_rating",
+                "value": "1.0",
+                "bestValue": true
+              }
+            ]
+          }
+        }
+      },
+      "analyses": {
+        "url": "https://sonarcloud.io/api/project_analyses/search?project=MohammadArsalan2049_afterhours&ps=100",
+        "response": {
+          "paging": {
+            "pageIndex": 1,
+            "pageSize": 100,
+            "total": 14
+          },
+          "analyses": [
+            {
+              "key": "8d9897e5-5c45-47aa-ade4-18b1e496957d",
+              "date": "2026-12-19T00:25:27+0000",
+              "events": [
+                {
+                  "key": "AaKLsK4dv2QS2ug_pT4r",
+                  "category": "VERSION",
+                  "name": "not provided"
+                }
+              ],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "845c0f461487498a911109475c66c1acf6fef3c4"
+            },
+            {
+              "key": "6fd827d8-53b0-4f94-8bd3-2cd05a3dbcc0",
+              "date": "2026-12-19T00:25:11+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "32b3604b4181d0663f3cbb785b2fd814ed5de503"
+            },
+            {
+              "key": "36db490f-9f97-4def-ab66-5a8556773c09",
+              "date": "2026-12-19T00:25:02+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "2ab97f7b6cf1637ce2725f45124141bb85c24c1f"
+            },
+            {
+              "key": "af5ef3f7-e1ce-4f38-9812-697c0fa511f5",
+              "date": "2026-12-19T00:24:52+0000",
+              "events": [
+                {
+                  "key": "AaKLsEeajd2SkpneEv6n",
+                  "category": "QUALITY_GATE",
+                  "name": "Green (was Red)",
+                  "description": ""
+                }
+              ],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "1f6fd3574ebc445b50281845303ad0f740515a3f"
+            },
+            {
+              "key": "576b64d2-6d56-43f9-818f-e34a374bc2c6",
+              "date": "2026-12-19T00:24:43+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "2801a3604ddb6ddff227044124eda465dcda96ce"
+            },
+            {
+              "key": "a2446604-8e79-488c-a768-af8a6aa70a44",
+              "date": "2026-12-19T00:24:36+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "2acf1c13b9ffb8ce000ea85d6bf73a13153977c4"
+            },
+            {
+              "key": "c01d67a6-4576-49a0-9acd-b3a29f751f7b",
+              "date": "2026-12-19T00:24:12+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "e0cd9b789ddf9a7be17fe94dc6273b7e91869a2b"
+            },
+            {
+              "key": "09188609-0110-4b52-9acf-77a876c47b8f",
+              "date": "2026-12-19T00:21:01+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "6a60c4fee27458c09cc6f25e161648f53a859368"
+            },
+            {
+              "key": "da19d986-bc03-49da-8563-091f4e43269c",
+              "date": "2026-12-19T00:14:06+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "b23f57408e95effae3e56b824b4092a5fd956181"
+            },
+            {
+              "key": "caa23e0a-aab6-44d1-9ffe-5044c518e8de",
+              "date": "2026-12-19T00:13:55+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "c4c332020ffc8d072b27f1a1afa826e66ff3826a"
+            },
+            {
+              "key": "b4b31989-ba19-408b-99c5-403e83127dfb",
+              "date": "2026-12-18T21:54:03+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "e832aa8ec64a11120f439c33d494ce3874c88ea9"
+            },
+            {
+              "key": "e9097eed-ab19-43ed-865b-12a072ee7b91",
+              "date": "2026-12-18T21:53:56+0000",
+              "events": [
+                {
+                  "key": "AaKLJf9QROCnLIFJnrvr",
+                  "category": "QUALITY_GATE",
+                  "name": "Red (was Green)",
+                  "description": "Duplicated Lines (%) on New Code > 3"
+                }
+              ],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "b5ece93b0ff50e93eeb39f04abfee538b775057f"
+            },
+            {
+              "key": "1ecf91ab-b6e5-4e79-afbc-00856664bbe9",
+              "date": "2026-12-18T20:43:30+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "bcb9a29f311acbbecb6f2ee2ff5e36d18bece74a"
+            },
+            {
+              "key": "22ea3251-b8c0-43cc-8bff-f30e8585c198",
+              "date": "2026-12-18T20:24:20+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "71932e352217d7564cf0573a5bd65d378ed4c03b"
+            }
+          ]
+        }
+      },
+      "component": {
+        "url": "https://sonarcloud.io/api/components/show?component=MohammadArsalan2049_afterhours",
+        "response": {
+          "component": {
+            "organization": "mohammadarsalan2049",
+            "key": "MohammadArsalan2049_afterhours",
+            "name": "afterhours",
+            "qualifier": "TRK",
+            "analysisDate": "2026-12-19T00:25:27+0000",
+            "tags": [],
+            "visibility": "public",
+            "leakPeriodDate": "2026-12-18T20:24:20+0000",
+            "version": "not provided"
+          },
+          "ancestors": []
+        }
+      }
+    },
+    "MohammadArsalan2049_afterhours-target": {
+      "quality_gate": {
+        "url": "https://sonarcloud.io/api/qualitygates/project_status?projectKey=MohammadArsalan2049_afterhours-target",
+        "response": {
+          "projectStatus": {
+            "status": "ERROR",
+            "conditions": [
+              {
+                "status": "OK",
+                "metricKey": "new_reliability_rating",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "1",
+                "actualValue": "1"
+              },
+              {
+                "status": "ERROR",
+                "metricKey": "new_security_rating",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "1",
+                "actualValue": "4"
+              },
+              {
+                "status": "OK",
+                "metricKey": "new_maintainability_rating",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "1",
+                "actualValue": "1"
+              },
+              {
+                "status": "OK",
+                "metricKey": "new_duplicated_lines_density",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "3",
+                "actualValue": "0.0"
+              },
+              {
+                "status": "OK",
+                "metricKey": "new_security_hotspots_reviewed",
+                "comparator": "LT",
+                "periodIndex": 1,
+                "errorThreshold": "100",
+                "actualValue": "100.0"
+              }
+            ],
+            "periods": [
+              {
+                "index": 1,
+                "mode": "previous_version",
+                "date": "2026-12-19T00:25:11+0000"
+              }
+            ],
+            "ignoredConditions": false
+          }
+        }
+      },
+      "open_issues": {
+        "url": "https://sonarcloud.io/api/issues/search?componentKeys=MohammadArsalan2049_afterhours-target&resolved=false&ps=500&facets=rules,severities,types",
+        "response": {
+          "total": 32,
+          "p": 1,
+          "ps": 500,
+          "paging": {
+            "pageIndex": 1,
+            "pageSize": 500,
+            "total": 32
+          },
+          "effortTotal": 790,
+          "debtTotal": 790,
+          "issues": [
+            {
+              "key": "AaKLux9HadCyEqbCssBI",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/auth.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 110,
+              "hash": "4f1d6ce596022b76f53cfeaa0d014e16",
+              "textRange": {
+                "startLine": 110,
+                "endLine": 110,
+                "startOffset": 13,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux9HadCyEqbCssBJ",
+              "rule": "javascript:S4036",
+              "severity": "MINOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/auth.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 117,
+              "hash": "7004a72683a399fac78414b81d4b37d4",
+              "textRange": {
+                "startLine": 117,
+                "endLine": 117,
+                "startOffset": 18,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+              "effort": "15min",
+              "debt": "15min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "LOW"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux9HadCyEqbCssBK",
+              "rule": "javascript:S2245",
+              "severity": "MAJOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/auth.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 122,
+              "hash": "377715d8b503a7cd4bd5f837f6a2c003",
+              "textRange": {
+                "startLine": 122,
+                "endLine": 122,
+                "startOffset": 27,
+                "endOffset": 40
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that using this pseudorandom number generator is safe here.",
+              "effort": "10min",
+              "debt": "10min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "MEDIUM"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux9HadCyEqbCssBL",
+              "rule": "javascript:S4790",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/auth.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 134,
+              "hash": "5072bec18593773230eeba230e66f71d",
+              "textRange": {
+                "startLine": 134,
+                "endLine": 134,
+                "startOffset": 9,
+                "endOffset": 26
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure this weak hash algorithm is not used in a sensitive context here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-ZadCyEqbCssBM",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/billing.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 146,
+              "hash": "18a73fa5b400af3fb9a997f4206438c7",
+              "textRange": {
+                "startLine": 146,
+                "endLine": 146,
+                "startOffset": 13,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-ZadCyEqbCssBN",
+              "rule": "javascript:S4036",
+              "severity": "MINOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/billing.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 153,
+              "hash": "e2c79b1e70b617db7d665786a6b58772",
+              "textRange": {
+                "startLine": 153,
+                "endLine": 153,
+                "startOffset": 18,
+                "endOffset": 22
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+              "effort": "15min",
+              "debt": "15min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "LOW"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-ZadCyEqbCssBO",
+              "rule": "javascript:S1523",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/billing.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 169,
+              "hash": "bb9acb0b36f1f2c6e006489723915032",
+              "textRange": {
+                "startLine": 169,
+                "endLine": 169,
+                "startOffset": 9,
+                "endOffset": 13
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that this dynamic injection or execution of code is safe.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "MAINTAINABILITY",
+                  "severity": "LOW"
+                },
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-ZadCyEqbCssBP",
+              "rule": "javascript:S5443",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/billing.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 175,
+              "hash": "0b9e740f02b84c252fc9e8f15324b978",
+              "textRange": {
+                "startLine": 175,
+                "endLine": 175,
+                "startOffset": 19,
+                "endOffset": 44
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure publicly writable directories are used safely here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-ZadCyEqbCssBQ",
+              "rule": "javascript:S5443",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/billing.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 176,
+              "hash": "a23c4e20db18a4bd86eabbfbb21642f8",
+              "textRange": {
+                "startLine": 176,
+                "endLine": 176,
+                "startOffset": 9,
+                "endOffset": 34
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure publicly writable directories are used safely here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-dadCyEqbCssBc",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/orders.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 117,
+              "hash": "ed388dda01d2cd593dfbfb9ac46bdf5f",
+              "textRange": {
+                "startLine": 117,
+                "endLine": 117,
+                "startOffset": 13,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-dadCyEqbCssBd",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/orders.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 122,
+              "hash": "a1888940f5ed0d2e1df4e4c99ac7e578",
+              "textRange": {
+                "startLine": 122,
+                "endLine": 122,
+                "startOffset": 13,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-dadCyEqbCssBe",
+              "rule": "javascript:S4036",
+              "severity": "MINOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/orders.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 129,
+              "hash": "1d4d50b1b63efc4d5a104316af74ac42",
+              "textRange": {
+                "startLine": 129,
+                "endLine": 129,
+                "startOffset": 18,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+              "effort": "15min",
+              "debt": "15min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "LOW"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-dadCyEqbCssBf",
+              "rule": "javascript:S4036",
+              "severity": "MINOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/orders.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 133,
+              "hash": "86e09e2969fec72fda4ec1aaeb5d6ceb",
+              "textRange": {
+                "startLine": 133,
+                "endLine": 133,
+                "startOffset": 18,
+                "endOffset": 24
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+              "effort": "15min",
+              "debt": "15min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "LOW"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-dadCyEqbCssBg",
+              "rule": "javascript:S1523",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/orders.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 138,
+              "hash": "5feb22e3002c985a3c1839a7cc6277b8",
+              "textRange": {
+                "startLine": 138,
+                "endLine": 138,
+                "startOffset": 9,
+                "endOffset": 13
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that this dynamic injection or execution of code is safe.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "MAINTAINABILITY",
+                  "severity": "LOW"
+                },
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-dadCyEqbCssBh",
+              "rule": "javascript:S1523",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/orders.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 143,
+              "hash": "738acacef16363b33a73bb4836d68f2f",
+              "textRange": {
+                "startLine": 143,
+                "endLine": 143,
+                "startOffset": 17,
+                "endOffset": 25
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that this dynamic injection or execution of code is safe.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "MAINTAINABILITY",
+                  "severity": "LOW"
+                },
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBR",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 110,
+              "hash": "9a78298a64cb2aec35e28e0963a23c6c",
+              "textRange": {
+                "startLine": 110,
+                "endLine": 110,
+                "startOffset": 13,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBS",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 115,
+              "hash": "41738f878eedcffe62d2f116b4dde423",
+              "textRange": {
+                "startLine": 115,
+                "endLine": 115,
+                "startOffset": 13,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBT",
+              "rule": "javascript:S4036",
+              "severity": "MINOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 122,
+              "hash": "90eef8a14dafd93173b64e6364787d8c",
+              "textRange": {
+                "startLine": 122,
+                "endLine": 122,
+                "startOffset": 18,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+              "effort": "15min",
+              "debt": "15min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "LOW"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBU",
+              "rule": "javascript:S4036",
+              "severity": "MINOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 126,
+              "hash": "edf47346da737a952188799f0b7cc3ef",
+              "textRange": {
+                "startLine": 126,
+                "endLine": 126,
+                "startOffset": 18,
+                "endOffset": 24
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure the \"PATH\" variable only contains fixed, unwriteable directories.",
+              "effort": "15min",
+              "debt": "15min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "LOW"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBV",
+              "rule": "javascript:S2245",
+              "severity": "MAJOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 131,
+              "hash": "ef8d837e0790d160cc591e107cf386b7",
+              "textRange": {
+                "startLine": 131,
+                "endLine": 131,
+                "startOffset": 29,
+                "endOffset": 42
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that using this pseudorandom number generator is safe here.",
+              "effort": "10min",
+              "debt": "10min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "MEDIUM"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBW",
+              "rule": "javascript:S2245",
+              "severity": "MAJOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 135,
+              "hash": "de114a2549349dabe9ae3740466bf745",
+              "textRange": {
+                "startLine": 135,
+                "endLine": 135,
+                "startOffset": 9,
+                "endOffset": 22
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that using this pseudorandom number generator is safe here.",
+              "effort": "10min",
+              "debt": "10min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "MEDIUM"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBX",
+              "rule": "javascript:S4790",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 141,
+              "hash": "5e332b95f5dca8735ecaf59773b31db6",
+              "textRange": {
+                "startLine": 141,
+                "endLine": 141,
+                "startOffset": 9,
+                "endOffset": 26
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure this weak hash algorithm is not used in a sensitive context here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBY",
+              "rule": "javascript:S4790",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 145,
+              "hash": "a7bf4c8b323dfe0a3c763f9a5327d49d",
+              "textRange": {
+                "startLine": 145,
+                "endLine": 145,
+                "startOffset": 9,
+                "endOffset": 26
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure this weak hash algorithm is not used in a sensitive context here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBZ",
+              "rule": "javascript:S5443",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 150,
+              "hash": "a3f8601a61c64a5f751843e0301cd7a9",
+              "textRange": {
+                "startLine": 150,
+                "endLine": 150,
+                "startOffset": 19,
+                "endOffset": 36
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure publicly writable directories are used safely here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBa",
+              "rule": "javascript:S5443",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 151,
+              "hash": "873f55812aa950c318922ee7bd4ce2ea",
+              "textRange": {
+                "startLine": 151,
+                "endLine": 151,
+                "startOffset": 9,
+                "endOffset": 26
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure publicly writable directories are used safely here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-cadCyEqbCssBb",
+              "rule": "javascript:S1523",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 156,
+              "hash": "edf33a4038c949c3de0bf612d053d9ca",
+              "textRange": {
+                "startLine": 156,
+                "endLine": 156,
+                "startOffset": 17,
+                "endOffset": 25
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that this dynamic injection or execution of code is safe.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "MAINTAINABILITY",
+                  "severity": "LOW"
+                },
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-fadCyEqbCssBi",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/users.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 106,
+              "hash": "d13d44be5ab1755c51eaeed237439772",
+              "textRange": {
+                "startLine": 106,
+                "endLine": 106,
+                "startOffset": 13,
+                "endOffset": 22
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-fadCyEqbCssBj",
+              "rule": "javascript:S5852",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/users.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 111,
+              "hash": "24cf64e97add91c3f41434ea00458462",
+              "textRange": {
+                "startLine": 111,
+                "endLine": 111,
+                "startOffset": 13,
+                "endOffset": 23
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot",
+                "regex",
+                "type-dependent"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "EFFICIENT",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-fadCyEqbCssBk",
+              "rule": "javascript:S2245",
+              "severity": "MAJOR",
+              "component": "MohammadArsalan2049_afterhours-target:src/users.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 117,
+              "hash": "9c7cec8e5a4a0b49e9a1b8b7a74d0580",
+              "textRange": {
+                "startLine": 117,
+                "endLine": 117,
+                "startOffset": 30,
+                "endOffset": 43
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure that using this pseudorandom number generator is safe here.",
+              "effort": "10min",
+              "debt": "10min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "MEDIUM"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-fadCyEqbCssBl",
+              "rule": "javascript:S4790",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/users.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 123,
+              "hash": "800a42e9641bd8e81750d8f2dc7bc025",
+              "textRange": {
+                "startLine": 123,
+                "endLine": 123,
+                "startOffset": 9,
+                "endOffset": 26
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure this weak hash algorithm is not used in a sensitive context here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cryptography",
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "TRUSTWORTHY",
+              "cleanCodeAttributeCategory": "RESPONSIBLE",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLux-fadCyEqbCssBm",
+              "rule": "javascript:S5443",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/users.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 129,
+              "hash": "79c7442c835076366917947193d62bf5",
+              "textRange": {
+                "startLine": 129,
+                "endLine": 129,
+                "startOffset": 24,
+                "endOffset": 43
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure publicly writable directories are used safely here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:36:44+0000",
+              "updateDate": "2026-12-19T00:36:51+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            },
+            {
+              "key": "AaKLuTolKCzg2T7bVRLb",
+              "rule": "javascript:S5443",
+              "severity": "CRITICAL",
+              "component": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "project": "MohammadArsalan2049_afterhours-target",
+              "line": 105,
+              "hash": "322221750eb03454d330465c6a0caaa2",
+              "textRange": {
+                "startLine": 105,
+                "endLine": 105,
+                "startOffset": 27,
+                "endOffset": 47
+              },
+              "flows": [],
+              "status": "OPEN",
+              "message": "Make sure publicly writable directories are used safely here.",
+              "effort": "30min",
+              "debt": "30min",
+              "assignee": "MohammadArsalan2049-8ZCBW@github",
+              "tags": [
+                "cwe",
+                "former-hotspot"
+              ],
+              "creationDate": "2026-12-19T00:27:00+0000",
+              "updateDate": "2026-12-19T00:34:47+0000",
+              "type": "VULNERABILITY",
+              "organization": "mohammadarsalan2049",
+              "codeVariants": [],
+              "cleanCodeAttribute": "COMPLETE",
+              "cleanCodeAttributeCategory": "INTENTIONAL",
+              "impacts": [
+                {
+                  "softwareQuality": "SECURITY",
+                  "severity": "HIGH"
+                }
+              ],
+              "issueStatus": "OPEN",
+              "projectName": "afterhours-target",
+              "internalTags": [],
+              "lastChangeAnalysisUuid": "c5064f3f-3453-4e50-972d-5b8a48b76413",
+              "lastChangeSource": "ANALYSIS",
+              "producer": "SCANNER"
+            }
+          ],
+          "components": [
+            {
+              "organization": "mohammadarsalan2049",
+              "key": "MohammadArsalan2049_afterhours-target",
+              "uuid": "AaKLsBSYThlwnxbdSZxn",
+              "enabled": true,
+              "qualifier": "TRK",
+              "name": "afterhours-target",
+              "longName": "afterhours-target"
+            },
+            {
+              "organization": "mohammadarsalan2049",
+              "key": "MohammadArsalan2049_afterhours-target:src/users.js",
+              "uuid": "AaKLsIbSjd2SkpneEv8u",
+              "enabled": true,
+              "qualifier": "FIL",
+              "name": "users.js",
+              "longName": "src/users.js",
+              "path": "src/users.js"
+            },
+            {
+              "organization": "mohammadarsalan2049",
+              "key": "MohammadArsalan2049_afterhours-target:src/orders.js",
+              "uuid": "AaKLsIbSjd2SkpneEv8t",
+              "enabled": true,
+              "qualifier": "FIL",
+              "name": "orders.js",
+              "longName": "src/orders.js",
+              "path": "src/orders.js"
+            },
+            {
+              "organization": "mohammadarsalan2049",
+              "key": "MohammadArsalan2049_afterhours-target:src/auth.js",
+              "uuid": "AaKLsIbSjd2SkpneEv8q",
+              "enabled": true,
+              "qualifier": "FIL",
+              "name": "auth.js",
+              "longName": "src/auth.js",
+              "path": "src/auth.js"
+            },
+            {
+              "organization": "mohammadarsalan2049",
+              "key": "MohammadArsalan2049_afterhours-target:src/reports.js",
+              "uuid": "AaKLsIbSjd2SkpneEv8s",
+              "enabled": true,
+              "qualifier": "FIL",
+              "name": "reports.js",
+              "longName": "src/reports.js",
+              "path": "src/reports.js"
+            },
+            {
+              "organization": "mohammadarsalan2049",
+              "key": "MohammadArsalan2049_afterhours-target:src/billing.js",
+              "uuid": "AaKLsIbSjd2SkpneEv8r",
+              "enabled": true,
+              "qualifier": "FIL",
+              "name": "billing.js",
+              "longName": "src/billing.js",
+              "path": "src/billing.js"
+            }
+          ],
+          "organizations": [
+            {
+              "key": "mohammadarsalan2049",
+              "name": "MohammadArsalan2049"
+            }
+          ],
+          "facets": [
+            {
+              "property": "severities",
+              "values": [
+                {
+                  "val": "CRITICAL",
+                  "count": 22
+                },
+                {
+                  "val": "MINOR",
+                  "count": 6
+                },
+                {
+                  "val": "MAJOR",
+                  "count": 4
+                },
+                {
+                  "val": "INFO",
+                  "count": 0
+                },
+                {
+                  "val": "BLOCKER",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "property": "types",
+              "values": [
+                {
+                  "val": "VULNERABILITY",
+                  "count": 32
+                },
+                {
+                  "val": "CODE_SMELL",
+                  "count": 0
+                },
+                {
+                  "val": "BUG",
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "property": "rules",
+              "values": [
+                {
+                  "val": "javascript:S5852",
+                  "count": 8
+                },
+                {
+                  "val": "javascript:S5443",
+                  "count": 6
+                },
+                {
+                  "val": "javascript:S4036",
+                  "count": 6
+                },
+                {
+                  "val": "javascript:S4790",
+                  "count": 4
+                },
+                {
+                  "val": "javascript:S2245",
+                  "count": 4
+                },
+                {
+                  "val": "javascript:S1523",
+                  "count": 4
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "measures": {
+        "url": "https://sonarcloud.io/api/measures/component?component=MohammadArsalan2049_afterhours-target&metricKeys=ncloc,bugs,vulnerabilities,code_smells,security_hotspots,coverage,duplicated_lines_density,reliability_rating,security_rating,sqale_rating,alert_status,violations",
+        "response": {
+          "component": {
+            "id": "AaKLsBSYThlwnxbdSZxn",
+            "key": "MohammadArsalan2049_afterhours-target",
+            "name": "afterhours-target",
+            "qualifier": "TRK",
+            "measures": [
+              {
+                "metric": "reliability_rating",
+                "value": "1.0",
+                "bestValue": true
+              },
+              {
+                "metric": "alert_status",
+                "value": "ERROR"
+              },
+              {
+                "metric": "bugs",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "duplicated_lines_density",
+                "value": "0.0",
+                "bestValue": true
+              },
+              {
+                "metric": "code_smells",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "security_rating",
+                "value": "4.0",
+                "bestValue": false
+              },
+              {
+                "metric": "violations",
+                "value": "32",
+                "bestValue": false
+              },
+              {
+                "metric": "ncloc",
+                "value": "684"
+              },
+              {
+                "metric": "vulnerabilities",
+                "value": "32",
+                "bestValue": false
+              },
+              {
+                "metric": "security_hotspots",
+                "value": "0",
+                "bestValue": true
+              },
+              {
+                "metric": "sqale_rating",
+                "value": "1.0",
+                "bestValue": true
+              }
+            ]
+          }
+        }
+      },
+      "analyses": {
+        "url": "https://sonarcloud.io/api/project_analyses/search?project=MohammadArsalan2049_afterhours-target&ps=100",
+        "response": {
+          "paging": {
+            "pageIndex": 1,
+            "pageSize": 100,
+            "total": 3
+          },
+          "analyses": [
+            {
+              "key": "159c4d2d-a2c1-4302-aa8d-946bae2ad8d3",
+              "date": "2026-12-19T00:36:51+0000",
+              "events": [
+                {
+                  "key": "AaKLuyBmadCyEqbCssBn",
+                  "category": "VERSION",
+                  "name": "not provided"
+                }
+              ],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "4054284c171f544e72681d78d5db8447b061109e"
+            },
+            {
+              "key": "c5064f3f-3453-4e50-972d-5b8a48b76413",
+              "date": "2026-12-19T00:34:47+0000",
+              "events": [
+                {
+                  "key": "AaKLuTtZKCzg2T7bVRLc",
+                  "category": "QUALITY_GATE",
+                  "name": "Red",
+                  "description": "Security Rating on New Code > 1"
+                }
+              ],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "8509575e0b7fee399e2042018a28dc180d1a6be9"
+            },
+            {
+              "key": "576ba2a5-376d-4cf7-bc70-581c3b6486f2",
+              "date": "2026-12-19T00:25:11+0000",
+              "events": [],
+              "projectVersion": "not provided",
+              "manualNewCodePeriodBaseline": false,
+              "revision": "bd2dc1682ada8b5a8e3d2b0b23f6fd8f3d58cac5"
+            }
+          ]
+        }
+      },
+      "component": {
+        "url": "https://sonarcloud.io/api/components/show?component=MohammadArsalan2049_afterhours-target",
+        "response": {
+          "component": {
+            "organization": "mohammadarsalan2049",
+            "key": "MohammadArsalan2049_afterhours-target",
+            "name": "afterhours-target",
+            "qualifier": "TRK",
+            "analysisDate": "2026-12-19T00:36:51+0000",
+            "tags": [],
+            "visibility": "public",
+            "leakPeriodDate": "2026-12-19T00:25:11+0000",
+            "version": "not provided"
+          },
+          "ancestors": []
+        }
+      }
+    }
+  }
+}

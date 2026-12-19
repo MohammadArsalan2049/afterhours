@@ -2,11 +2,14 @@ import { RunStore, newState, counts, DONE, nowIso } from "./state.js";
 import { randomInt } from "node:crypto";
 import { scoutLocal, scoutSonar } from "./scout.js";
 import { verify } from "./verifier.js";
-import { runTirion } from "../workers/tirion.js";
+import { runTirion, buildPrompt } from "../workers/tirion.js";
 import { checkDiff } from "./diff-guard.js";
+import { TokenLimiter, estimateTokens } from "./token-limiter.js";
 import { openSync, writeSync, fsyncSync, readFileSync, existsSync, unlinkSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { join } from "node:path";
+import { fileNeedsHuman } from "./needs-human.js";
+import { applyTriage } from "./triage.js";
 
 function resetWorktree(store, issueKey, gitReset) {
   if (gitReset && existsSync(".git")) {
@@ -72,7 +75,12 @@ export async function runNight({
   paceMs = 0, durationMs = 0, heartbeatMs = 5 * 60_000, targetDir, env = process.env,
   fixer = runTirion, verifier = verify, onIssue = null,
   guardDiff = checkDiff, gitReset = false,
-  fetchImpl = fetch
+  fetchImpl = fetch,
+  tokenLimiter = new TokenLimiter(),
+  sleepImpl = ms => new Promise(r => setTimeout(r, ms)),
+  githubClient = null,
+  queue: queueOverride = null,
+  triage = null
 } = {}) {
   const lock = new JanitorLock(join(runsDir, ".janitor.lock"));
   if (!lock.acquire()) {
@@ -86,20 +94,37 @@ export async function runNight({
     const resumed = Boolean(state && !state.finishedAt);
     if (!state || state.finishedAt) {
       let queue = [];
-      try {
-        queue = (env.SONAR_TOKEN && env.SONAR_ORG && env.SONAR_PROJECT)
-          ? await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: env.SONAR_PROJECT, fetchImpl })
-          : scoutLocal(targetDir);
-      } catch {
-        queue = scoutLocal(targetDir);
+      if (queueOverride) {
+        queue = queueOverride.map(i => ({ ...i }));
+      } else {
+        try {
+          queue = (env.SONAR_TOKEN && env.SONAR_ORG && env.SONAR_PROJECT)
+            ? await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: env.SONAR_PROJECT, fetchImpl })
+            : scoutLocal(targetDir);
+        } catch {
+          queue = scoutLocal(targetDir);
+        }
       }
-      state = newState({ runId: store.runId, queue, maxItems,
-        spendCapUsd: Number(env.NIGHT_SPEND_CAP_USD ?? 0), mode: dryRun ? "dry-run" : "live" });
-      const before = await verifier({ queue: state.queue });
-      state.gateBefore = before.gate;
-      store.log("run.start", { mode: state.mode, gate: state.gateBefore, queue: state.queue.length,
-        source: state.queue[0]?.source ?? "none" });
-      store.saveCheckpoint(state);
+      if (triage) {
+        const applied = applyTriage(queue, triage.rankedKeys, triage.skipKeys);
+        queue = [...applied.queue, ...applied.skipped];
+        state = newState({ runId: store.runId, queue, maxItems,
+          spendCapUsd: Number(env.NIGHT_SPEND_CAP_USD ?? 0), mode: dryRun ? "dry-run" : "live" });
+        const before = await verifier({ queue: state.queue });
+        state.gateBefore = before.gate;
+        store.log("run.start", { mode: state.mode, gate: state.gateBefore, queue: state.queue.length,
+          source: state.queue[0]?.source ?? "none" });
+        store.log("triage", { mode: triage.mode ?? "unknown", order: applied.queue.map(i => i.issueKey), skipped: applied.skipped.map(i => ({ issue: i.issueKey, reason: i.reason })) });
+        store.saveCheckpoint(state);
+      } else {
+        state = newState({ runId: store.runId, queue, maxItems,
+          spendCapUsd: Number(env.NIGHT_SPEND_CAP_USD ?? 0), mode: dryRun ? "dry-run" : "live" });
+        const before = await verifier({ queue: state.queue });
+        state.gateBefore = before.gate;
+        store.log("run.start", { mode: state.mode, gate: state.gateBefore, queue: state.queue.length,
+          source: state.queue[0]?.source ?? "none" });
+        store.saveCheckpoint(state);
+      }
     } else {
       store.log("run.resume", { fromCheckpoint: state.currentIssueKey,
         done: counts(state.queue) });
@@ -119,10 +144,22 @@ export async function runNight({
             store.saveCheckpoint(state);
             if (onIssue) await onIssue(item, state); // test hook: simulate kill here
 
+            const estimate = estimateTokens(buildPrompt(item)) + 1024;
+            const w = tokenLimiter.waitMs(estimate);
+            if (w > 0) {
+              store.log('quota_wait', { issue: item.issueKey, waitMs: w, usage: tokenLimiter.usageInWindow(), effectiveLimit: tokenLimiter.effectiveLimit });
+            }
+            await tokenLimiter.acquire(estimate);
+
             let fix = await fixer(item, { dryRun });
             if (!dryRun) state.modelRequests += 1;
             store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
               dryRun: fix.dryRun, findings: fix.findings ?? null });
+
+            const actual = fix.usage?.totalTokens ?? fix.tokens ?? null;
+            if (actual != null && actual > estimate) {
+              tokenLimiter.record(actual - estimate);
+            }
 
             if (fix.retryLater) {
               const attemptNum = item.attempts;
@@ -130,7 +167,7 @@ export async function runNight({
               const jitter = randomInt(0, 10000) / 1000;
               const sleepMs = (backoffSec + jitter) * 1000;
               store.log("quota.backoff", { issue: item.issueKey, attempt: attemptNum, backoffSec });
-              await sleep(paceMs ? Math.max(paceMs, sleepMs) : sleepMs);
+              await sleepImpl(paceMs ? Math.max(paceMs, sleepMs) : sleepMs);
             }
 
             if (dryRun) {
@@ -184,18 +221,27 @@ export async function runNight({
             }
           }
           if (!DONE.includes(item.status)) item.status = "needs-human";
+          if (item.status === 'needs-human' && githubClient && !item.needsHumanIssueFiled) {
+            try {
+              const res = await fileNeedsHuman(githubClient, item, { rule: item.rule, attempts: item.attempts, reason: item.reason });
+              item.needsHumanIssueFiled = true;
+              store.log('needs-human.issue', { issue: item.issueKey, number: res?.number ?? null, url: res?.html_url ?? res?.url ?? null });
+            } catch (err) {
+              store.log('needs-human.issue_failed', { issue: item.issueKey, error: String(err?.message ?? err) });
+            }
+          }
           store.log(item.status === "fixed" ? "issue.fixed" : "issue.skipped",
             { issue: item.issueKey, status: item.status, reason: item.reason ?? null, attempts: item.attempts });
           state.currentIssueKey = null;
           store.saveCheckpoint(state);
-          if (paceMs) await sleep(paceMs);
+          if (paceMs) await sleepImpl(paceMs);
         }
 
         const elapsed = Date.now() - startTime;
         const allDone = state.queue.every(i => DONE.includes(i.status));
         if (durationMs > 0 && elapsed < durationMs && allDone) {
           store.log("daemon.idle", { elapsed, durationMs });
-          await sleep(paceMs > 0 ? paceMs : 30000);
+          await sleepImpl(paceMs > 0 ? paceMs : 30000);
           try {
             const newQ = await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: env.SONAR_PROJECT, fetchImpl });
             // append new unqueued issues
