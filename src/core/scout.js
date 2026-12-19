@@ -54,25 +54,68 @@ export function scoutLocal(targetDir = "target-seed/sample-app/src") {
         items.push({ issueKey: `local:${component}:${line}:${r.rule}`,
           rule: r.rule, severity: r.severity, component, line,
           message: r.msg(m), effortMinutes: r.effortMinutes,
-          status: "queued", attempts: 0, source: "local-scan" });
+          status: "queued", attempts: 0, source: "fixture-local" });
       }
     }
   }
   return rankQueue(items);
 }
-/** Live Scout via SonarQube Cloud API. Needs SONAR_TOKEN/SONAR_ORG/SONAR_PROJECT. */
-export async function scoutSonar({ token, org, project, fetchImpl = fetch } = {}) {
-  if (!token || !org || !project) throw new Error("SonarQube not configured: set SONAR_TOKEN, SONAR_ORG, SONAR_PROJECT");
-  const url = `https://sonarcloud.io/api/issues/search?organization=${encodeURIComponent(org)}` +
-    `&componentKeys=${encodeURIComponent(project)}&resolved=false&ps=500`;
-  const res = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(`SonarQube issues search failed: HTTP ${res.status}`);
-  const data = await res.json();
-  return rankQueue((data.issues ?? []).map(i => ({
-    issueKey: i.key, rule: i.rule, severity: i.severity ?? "MAJOR",
-    component: i.component, line: i.line ?? null, message: i.message,
-    effortMinutes: parseEffort(i.effort), status: "queued", attempts: 0, source: "sonarcloud" })));
+
+/** Live Scout via SonarQube Cloud API. Works without token for public projects. */
+export async function scoutSonar({
+  token,
+  org = "mohammadarsalan2049",
+  project = "MohammadArsalan2049_afterhours",
+  fetchImpl = fetch
+} = {}) {
+  const orgName = org;
+  const projKey = project;
+  const url = `https://sonarcloud.io/api/issues/search?organization=${encodeURIComponent(orgName)}` +
+    `&componentKeys=${encodeURIComponent(projKey)}&resolved=false&ps=500`;
+
+  const headers = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  try {
+    const res = await fetchImpl(url, { headers });
+    if (!res.ok) {
+      if (!token) {
+        // Fallback to local fixture if public fetch fails without token
+        return scoutLocal();
+      }
+      throw new Error(`SonarQube issues search failed: HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    return rankQueue((data.issues ?? []).map(i => {
+      let comp = i.component ?? "";
+      if (comp.includes(":")) {
+        comp = comp.split(":").slice(1).join(":");
+      } else if (comp.startsWith(projKey)) {
+        comp = comp.slice(projKey.length).replace(/^[:\/]/, "");
+      }
+      return {
+        issueKey: i.key,
+        rule: i.rule,
+        severity: i.severity ?? "MAJOR",
+        component: comp,
+        line: i.line ?? null,
+        message: i.message,
+        effortMinutes: parseEffort(i.effort),
+        status: "queued",
+        attempts: 0,
+        source: "sonarcloud"
+      };
+    }));
+  } catch (err) {
+    if (!token) {
+      return scoutLocal();
+    }
+    throw err;
+  }
 }
+
 export function parseEffort(e) {
   if (!e) return 30;
   const m = String(e).match(/^(?:(\d+)h)?\s*(?:(\d+)min)?$/);

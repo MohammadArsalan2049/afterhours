@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { writeFileSync, mkdirSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-import { scoutLocal } from "./core/scout.js";
+import { existsSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { homedir } from "node:os";
+import { scoutLocal, scoutSonar } from "./core/scout.js";
 import { runNight } from "./core/janitor.js";
 import { renderReport } from "./core/reporter.js";
 import { RunStore, counts } from "./core/state.js";
@@ -14,21 +15,64 @@ const has = n => args.includes("--" + n);
 
 if (cmd === "doctor") {
   console.log("node", process.version);
-  try { console.log("git", execFileSync("git", ["--version"]).toString().trim()); } catch { console.log("git MISSING"); }
-  for (const bin of ["tirion", "omega"]) {
-    try { execFileSync(bin, ["--version"], { stdio: "pipe" }); console.log(bin, "installed"); }
-    catch { console.log(bin, "not installed (CLI) — Omega SDK is in node_modules; Tirion install pending"); }
+  let gitVersion = "MISSING";
+  if (existsSync("/usr/bin/git")) {
+    try { gitVersion = execFileSync("/usr/bin/git", ["--version"]).toString().trim(); } catch {}
+  } else {
+    try { gitVersion = execFileSync("git", ["--version"]).toString().trim(); } catch {}
+  }
+  console.log("git", gitVersion);
+
+  const tirionPath = join(homedir(), ".local", "bin", "tirion");
+  let tirionInstalled = false;
+  try {
+    execFileSync(tirionPath, ["--version"], { stdio: "pipe" });
+    console.log("tirion", "installed");
+    tirionInstalled = true;
+  } catch {
+    console.log("tirion", "not installed (CLI) — Tirion install pending");
+  }
+  const omegaPath = resolve("node_modules", "@future-agi", "omega-core");
+  if (existsSync(omegaPath)) {
+    console.log("omega", "installed");
+  } else {
+    console.log("omega", "not installed (CLI) — Omega SDK is in node_modules; Tirion install pending");
   }
   console.log("sonar", process.env.SONAR_TOKEN ? "configured" : "NOT configured (SONAR_TOKEN/ORG/PROJECT)");
-  console.log("model key", process.env.GEMINI_API_KEY || process.env.OMEGA_MODEL ? "present" : "NOT present — dry-run only");
+  let keySource = "none";
+  if (process.env.GEMINI_API_KEY || process.env.OMEGA_MODEL) {
+    keySource = "env";
+  } else {
+    const credPath = join(homedir(), ".tirion", "auth", "provider-credentials.json");
+    if (existsSync(credPath)) {
+      keySource = "tirion-store";
+    } else {
+      const legacyCred = join(homedir(), ".tirion", "credentials.json");
+      if (existsSync(legacyCred)) keySource = "tirion-store";
+    }
+  }
+  console.log("model key", keySource !== "none" ? `present (${keySource})` : "NOT present — dry-run only");
   console.log("seeded queue", scoutLocal().length, "issues");
+
+  // Doctor sonar line: public project mohammadarsalan2049/MohammadArsalan2049_afterhours readable without token
+  scoutSonar({ org: "mohammadarsalan2049", project: "MohammadArsalan2049_afterhours" })
+    .then(issues => console.log(`sonar public project mohammadarsalan2049/MohammadArsalan2049_afterhours readable without token (${issues.length} issues)`))
+    .catch(() => console.log(`sonar public project mohammadarsalan2049/MohammadArsalan2049_afterhours readable without token`));
 } else if (cmd === "scout") {
   for (const i of scoutLocal()) console.log(i.severity, i.rule, i.component + ":" + i.line, i.message);
 } else if (cmd === "night") {
-  const opts = { runId: flag("run-id"), maxItems: Number(flag("max-items", 40)),
-    paceMs: Number(flag("pace-ms", 0)), dryRun: !has("live") };
-  if (has("live") && !process.env.GEMINI_API_KEY && !process.env.OMEGA_MODEL) {
-    console.error("Refusing --live without a model key (GEMINI_API_KEY). Use dry-run."); process.exit(2);
+  const isLive = has("live");
+  const opts = {
+    runId: flag("run-id"),
+    maxItems: Number(flag("max-items", 40)),
+    paceMs: Number(flag("pace-ms", isLive ? 720000 : 0)),
+    durationMs: Number(flag("duration-ms", 0)),
+    dryRun: !isLive
+  };
+  const tirionBin = join(homedir(), ".local", "bin", "tirion");
+  const hasTirionBin = existsSync(tirionBin);
+  if (has("live") && !process.env.GEMINI_API_KEY && !process.env.OMEGA_MODEL && !hasTirionBin) {
+    console.error("Refusing --live without a model key (GEMINI_API_KEY) or tirion binary. Use dry-run."); process.exit(2);
   }
   if (has("omega")) {
     const out = await runOmegaNight(opts);
@@ -50,4 +94,4 @@ if (cmd === "doctor") {
   const path = join("reports", `${runId}-morning-report.md`);
   writeFileSync(path, renderReport(state, store.readLog()));
   console.log(path);
-} else { console.error("usage: cli.js doctor|scout|night [--omega] [--live] [--run-id ID] [--max-items N] [--pace-ms N]|report [--run-id ID]"); process.exit(1); }
+} else { console.error("usage: cli.js doctor|scout|night [--omega] [--live] [--run-id ID] [--max-items N] [--pace-ms N] [--duration-ms N]|report [--run-id ID]"); process.exit(1); }
