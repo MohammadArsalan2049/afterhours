@@ -9,7 +9,7 @@ export function parseConnectorOutput(stdout) {
         const res = parsed.result;
         if (Array.isArray(res.content)) {
           for (const item of res.content) {
-            if (item && typeof item === "text" && typeof item.text === "string") {
+            if (item && item.type === "text" && typeof item.text === "string") {
               try {
                 const inner = JSON.parse(item.text);
                 if (inner && typeof inner === "object") {
@@ -50,7 +50,7 @@ export function parseConnectorOutput(stdout) {
           const res = sub.result;
           if (Array.isArray(res.content)) {
             for (const item of res.content) {
-              if (item && typeof item === "text" && typeof item.text === "string") {
+              if (item && item.type === "text" && typeof item.text === "string") {
                 try {
                   const inner = JSON.parse(item.text);
                   if (inner && typeof inner === "object") {

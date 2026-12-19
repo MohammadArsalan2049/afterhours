@@ -62,10 +62,9 @@ export function buildOmegaWorkflow(opts = {}) {
           throw new Error("No JSON block found");
         }
       } catch {
-        const triageFallback = opts.project ?? opts.sonarProject;
         shared.triage = {
           ...deterministicTriage(issues),
-          mode: triageFallback ? 'live-fallback-deterministic' : 'live-fallback-deterministic'
+          mode: 'live-fallback-deterministic'
         };
       }
       return { mode: shared.triage.mode, ranked: shared.triage.rankedKeys, skipped: shared.triage.skipKeys };
