@@ -97,3 +97,18 @@ test("janitor salvages exit75 applied fix without counting attempt", async () =>
   assert.equal(state.queue[0].attempts, 0);
   assert.equal(state.inputTokensTotal, 40000);
 });
+
+test("reporter per-family outcomes and cost", async () => {
+  const { renderReport } = await import("../src/core/reporter.js");
+  const state = { runId: "t", mode: "live", gateBefore: "red", gateAfter: "red", modelRequests: 2, spendCapUsd: 0,
+    queue: [
+      { issueKey: "A", rule: "javascript:S5852", component: "src/auth.js", message: "m", status: "fixed", attempts: 1 },
+      { issueKey: "B", rule: "javascript:S4790", component: "src/users.js", message: "m", status: "needs-human", attempts: 2, reason: "x" }
+    ] };
+  const log = [{ event: "tirion.done", issue: "A", usage: { inputTokens: 34660 } }, { event: "tirion.done", issue: "B", usage: { inputTokens: 50000 } }];
+  const md = renderReport(state, log);
+  assert.match(md, /Per-family outcomes and cost/);
+  assert.match(md, /\| S5852 \| 1 \| 1 \| 0 \| 1 \| 34660 \|/);
+  assert.match(md, /\| S4790 \| 1 \| 0 \| 1 \| 2 \| 50000 \|/);
+  assert.match(md, /Sonar before\/after/);
+});

@@ -21,3 +21,6 @@ the 6-hour unattended window.
       --duration-ms 21600000 --run-id official-20dec`
 - [ ] Do not touch for ≥6 h; verify after: hash chain, GitHub PR times,
       Sonar analysis times, morning report
+- [ ] `chmod go-w ~` verified (Tirion refuses otherwise — bit us in
+      calibration, 0 tokens, false needs-human)
+- [ ] No Gemini spend 20 Dec after 13:30 IST before run (RPD pool)

@@ -96,11 +96,29 @@ git author field.
   (`runs/<runId>.omega-trace.json`, `reports/triage-<runId>.md`).
 - **Supervised fix:** PR #15 merged, **65,342 input tokens** (shakedown
   was ~799k/merged incl. retries), target 27 → 26 open, gate OK/0 here.
+- **Hard-family calibration:** S5852 (ReDoS regex, auth.js:110) fixed
+  correctly in 1 attempt, PR #17 merged, **34,660 input tokens**,
+  target 26 → 25 open. Hard families are not more expensive under
+  isolated context; S4790 weak-hash fixes may still park needs-human
+  because target tests assert old hash lengths (32/40) and test edits
+  are diff-guard-rejected — honest failure, not a silent pass.
 - **Official run config:** start ~19:00 IST 20 Dec, `--live --omega
   --pace-ms 720000 --duration-ms 21600000`; budget guard slows pace if
   measured cost requires it (65k/fix → ~15 min pace spans 6 h within
-  80% of the 2M daily cap); max 2 attempts/issue; freeze checklist in
-  `docs/pre-run-freeze-checklist.md`. Tests 41/41, target 72/72.
+  80% of the self-imposed 2M token budget guard — our guard, not a
+  Google quota; see `docs/omega-visibility-and-quota.md`); max 2
+  attempts/issue, ≤6 model requests/fix so ≤~150 requests/run vs
+  ~500 RPD free tier; freeze checklist in
+  `docs/pre-run-freeze-checklist.md`. Tests 42/42, target 72/72.
+  No Gemini spend on 20 Dec after 13:30 IST before the run (RPD resets
+  midnight Pacific = 13:30 IST; run shares that day's pool).
+- **Omega visibility:** Omega runs locally via `@future-agi/omega-core`
+  1.4.2; run history is the local checkpoint, JSONL log,
+  `runs/*.omega-trace.json` and morning report. Future AGI Observe
+  tracing is supported by the SDK but was not enabled for this run
+  (no Future AGI account/keys), so no hosted dashboard traces are
+  claimed. Omega diff-review step was deliberately not added
+  unretested before the official run.
 
 - **Target repo done:** `afterhours-target` is its own repo + SonarQube
   project (`MohammadArsalan2049_afterhours-target`), gate **red (ERROR)**,

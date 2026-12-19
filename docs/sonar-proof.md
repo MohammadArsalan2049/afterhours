@@ -157,3 +157,28 @@ wiring push `e5e66a8` to afterhours main, Sonar gate OK / 0 open after.
 - Budget math: 65k/fix, 80% of 2M daily cap = 1.6M → ~24 budget slots;
   6 h at 12 min pace = 30 time slots, budget guard will slow pace to
   ~15 min to span the window. Attempt cap 2/issue.
+
+## Hard-family calibration (19 Dec evening)
+
+- First calibration attempt failed instantly: Tirion refused because
+  home directory permissions had regressed (`chmod go-w ~` needed),
+  0 tokens, false needs-human issue #16 filed and then closed with
+  explanation. Freeze checklist now includes this preflight.
+- Retry `calibration-hard-19dec-b`: S5852 `AaKLux9HadCyEqbCssBI`
+  auth.js:110, regex `/^(c+)+c$/` → `/^c+c$/` (equivalent: ≥2 c's),
+  1 attempt, **34,660 input + 205 output tokens**, target tests pass,
+  PR #17 merged through Sonar PR gate.
+- Target Sonar open issues: **26 → 25** (API pull after main
+  re-analysis). AfterHours gate OK/0 to verify after evidence push.
+- S4790 note: weak-hash fixes change digest length (md5 32 / sha1 40 →
+  sha256 64); target tests assert old lengths and diff guard rejects
+  test edits, so S4790 may honestly park needs-human in official run.
+
+## Mock shakedown after judge-review changes (19 Dec evening)
+
+Omega live, max 3, pace 60s, run `mock-shakedown-19dec`:
+**3/3 merged** — PR #18 (56,390 tokens), PR #19 (33,086, exit-75
+salvage applied live, no redo), PR #20 (71,950); all S4036.
+Total 161,426 input tokens (~53.8k/merged). Target Sonar
+**25 → 22 open** (S5852 7, S5443 6, S4790 4, S1523 4, S4036 1).
+Morning report per-family table generated.

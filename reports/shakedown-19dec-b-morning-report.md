@@ -17,5 +17,12 @@ Model requests: 9 · Spend cap: $0
 | AaKLux-cadCyEqbCssBU | src/reports.js | provider error (exit 75), retry later | needs-human |
 | AaKLux-dadCyEqbCssBe | src/orders.js | provider error (exit 75), retry later | needs-human |
 
+## Per-family outcomes and cost
+| Family | Attempted | Fixed | Needs-human/skipped | Attempts sum | Input tokens sum |
+|---|---|---|---|---|---|
+| S2245 | 3 | 2 | 1 | 5 | 1130558 |
+| S4036 | 3 | 1 | 2 | 5 | 1266954 |
+
 ## What broke / what we'd do differently
+Sonar before/after: see docs/sonar-proof.md API re-pull with timestamps
 See run log for per-issue attempts; failures are listed above, not hidden.

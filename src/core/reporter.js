@@ -8,6 +8,42 @@ export function renderReport(state, log = []) {
   const row = i => `| ${i.issueKey} | ${i.component} | ${i.message} | ${i.status} |`;
   const fixed = state.queue.filter(i => i.status === "fixed");
   const rest = state.queue.filter(i => i.status !== "fixed");
+
+  // Per-family outcomes and cost grouped by rule suffix (after colon)
+  const familyMap = {};
+  for (const item of state.queue) {
+    const parts = (item.rule || item.issueKey || "").split(":");
+    const family = parts.length > 1 ? parts[parts.length - 1] : (item.rule || "unknown");
+    if (!familyMap[family]) {
+      familyMap[family] = { attempted: 0, fixed: 0, rest: 0, attempts: 0, inputTokens: 0 };
+    }
+    familyMap[family].attempted += 1;
+    if (item.status === "fixed") {
+      familyMap[family].fixed += 1;
+    } else {
+      familyMap[family].rest += 1;
+    }
+    familyMap[family].attempts += (item.attempts || 1);
+  }
+
+  for (const entry of log) {
+    if (entry.event === "tirion.done" && (entry.issue ?? entry.issueKey) && entry.usage && entry.usage.inputTokens) {
+      const match = state.queue.find(i => i.issueKey === (entry.issue ?? entry.issueKey));
+      if (match) {
+        const parts = (match.rule || match.issueKey || "").split(":");
+        const family = parts.length > 1 ? parts[parts.length - 1] : (match.rule || "unknown");
+        if (familyMap[family]) {
+          familyMap[family].inputTokens += entry.usage.inputTokens;
+        }
+      }
+    }
+  }
+
+  const families = Object.keys(familyMap).sort();
+  const familyRows = families.map(f => {
+    const data = familyMap[f];
+    return `| ${f} | ${data.attempted} | ${data.fixed} | ${data.rest} | ${data.attempts} | ${data.inputTokens} |`;
+  });
   return `# 🌙 Night Report — ${state.runId}
 **Fixed ${c.fixed} · Skipped ${c.skipped} · Needs human ${c.needsHuman} · Still queued ${c.queued}**
 Mode: ${state.mode} · Gate: ${state.gateBefore ?? "?"} → ${state.gateAfter ?? "?"} · Runtime: ${hours}h (from run log timestamps)
@@ -23,7 +59,13 @@ ${fixed.length ? fixed.map(row).join("\n") : "| — | — | nothing claimed fixe
 |---|---|---|---|
 ${rest.length ? rest.map(i => `| ${i.issueKey} | ${i.component} | ${i.reason ?? i.message} | ${i.status} |`).join("\n") : "| — | — | — | — |"}
 
+## Per-family outcomes and cost
+| Family | Attempted | Fixed | Needs-human/skipped | Attempts sum | Input tokens sum |
+|---|---|---|---|---|---|
+${familyRows.length ? familyRows.join("\n") : "| — | 0 | 0 | 0 | 0 | 0 |"}
+
 ## What broke / what we'd do differently
+Sonar before/after: ${state.sonarBefore && state.sonarAfter ? `${state.sonarBefore} → ${state.sonarAfter}` : 'see docs/sonar-proof.md API re-pull with timestamps'}
 ${state.mode === "dry-run"
   ? "Dry-run: Scout, checkpoint/resume, Verifier and Reporter ran for real; no model was called and no code was changed, so nothing is claimed fixed. Live fixes need Tirion + a model key, and the gate needs SonarQube Cloud connected."
   : "See run log for per-issue attempts; failures are listed above, not hidden."}
