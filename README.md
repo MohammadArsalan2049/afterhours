@@ -124,13 +124,13 @@ git author field.
   because target tests assert old hash lengths (32/40) and test edits
   are diff-guard-rejected — honest failure, not a silent pass.
 - **Official run config:** start ~19:00 IST 20 Dec, `--live --omega
-  --pace-ms 720000 --duration-ms 21600000`; budget guard slows pace if
+  --pace-ms 720000 --duration-ms 23400000`; budget guard slows pace if
   measured cost requires it (65k/fix → ~15 min pace spans 6 h within
   80% of the self-imposed 2M token budget guard — our guard, not a
   Google quota; see `docs/omega-visibility-and-quota.md`); max 2
   attempts/issue, ≤6 model requests/fix so ≤~150 requests/run vs
   ~500 RPD free tier; freeze checklist in
-  `docs/pre-run-freeze-checklist.md`. Tests 42/42, target 72/72.
+  `docs/pre-run-freeze-checklist.md`. Tests 50/50, target 72/72.
   No Gemini spend on 20 Dec after 13:30 IST before the run (RPD resets
   midnight Pacific = 13:30 IST; run shares that day's pool).
 - **Omega visibility:** Omega runs locally via `@future-agi/omega-core`
@@ -217,13 +217,13 @@ weakening anything. From the Sonar analysis history: the gate went
 # Tirion protected store (tirion auth set google)
 npm install
 npm run doctor        # node/git/tirion/omega/sonar/key/queue check
-npm test              # 42 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
+npm test              # 50 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
 npm run scout         # ranked fixture queue (labelled)
 npm run night         # dry-run night (checkpoint + runs/*.jsonl)
 npm run night:omega   # same inside Omega workflow (scout→triage→janitor→report)
 npm run report        # morning report from latest checkpoint+log
 # live (only after review go-ahead):
-node src/cli.js night --live --pace-ms 720000 --duration-ms 21600000
+node src/cli.js night --live --pace-ms 720000 --duration-ms 23400000
 ```
 
 ## Verifying a run log
@@ -250,3 +250,5 @@ times. Checkpoint: `runs/<id>.checkpoint.json`. Morning report:
 ## Licence
 
 MIT — see LICENSE
+
+Judge fast path: `docs/judge-fast-path.md` · Verify: `node scripts/verify-run.mjs runs/<runId>.jsonl` · Eval: `node scripts/eval-run.mjs <runId>`

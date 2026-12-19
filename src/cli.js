@@ -70,7 +70,8 @@ if (cmd === "doctor") {
     sonarProject: flag("sonar-project", "MohammadArsalan2049_afterhours-target"),
     project: flag("sonar-project", "MohammadArsalan2049_afterhours-target"),
     owner: flag("owner", "MohammadArsalan2049"),
-    repo: flag("repo", "afterhours-target")
+    repo: flag("repo", "afterhours-target"),
+    diffReview: has("diff-review") // gated OFF by default: enable only after live e2e (see docs/omega-reviewer-gate.md)
   };
   if (isLive) {
     opts.githubClient = createGithubClient({ owner: opts.owner, repo: opts.repo });

@@ -1,4 +1,4 @@
-# Pre-run freeze checklist — official run ~19:00 IST 20 Dec 2026
+# Pre-run freeze checklist — official run ~19:00 IST 20 Dec 2026 — **code freeze 11:00 IST 20 Dec, no Gemini after 13:30 IST**
 
 Freeze = no manual repo work after the clock starts; any touch restarts
 the 6-hour unattended window.
@@ -18,9 +18,13 @@ the 6-hour unattended window.
 - [ ] Laptop/demo copy ready; demo script (`docs/demo-script.md`)
 - [ ] Arsalan go-ahead received ("ask me before run")
 - [ ] Start: `node src/cli.js night --live --omega --pace-ms 720000
-      --duration-ms 21600000 --run-id official-20dec`
+      --duration-ms 23400000 --run-id official-20dec  (6.5 h buffer; or scripts/run-official.sh)`
 - [ ] Do not touch for ≥6 h; verify after: hash chain, GitHub PR times,
       Sonar analysis times, morning report
 - [ ] `chmod go-w ~` verified (Tirion refuses otherwise — bit us in
       calibration, 0 tokens, false needs-human)
 - [ ] No Gemini spend 20 Dec after 13:30 IST before run (RPD pool)
+- [ ] Preflight tag: tag afterhours `pre-official-20dec` at freeze commit
+- [ ] Observe: only if FI keys set + rehearsal trace seen; else unset FI_* (non-blocking)
+- [ ] Diff-review stays OFF (gate unmet, docs/omega-reviewer-gate.md)
+- [ ] Calibration S4790/S1523/S5443 NOT done — RPD exhausted 19 Dec; queue stays 22 open (≥18 preserved)

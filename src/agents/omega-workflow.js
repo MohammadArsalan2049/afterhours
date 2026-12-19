@@ -12,6 +12,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { runTirion } from "../workers/tirion.js";
 import { applyTriage, deterministicTriage } from "../core/triage.js";
+import { reviewDiff } from "../core/diff-review.js";
 
 export { applyTriage };
 
@@ -119,8 +120,13 @@ export function buildOmegaWorkflow(opts = {}) {
   const janitor = tool("afterhours_janitor",
     "Run checkpointed fix/verify loop (Tirion per issue; dry-run without key)",
     async () => {
+      const dryRun = opts.dryRun !== false;
+      const diffReviewer = (opts.diffReview === true && !dryRun)
+        ? (issue, files) => reviewDiff({ issue, files, runTirionImpl: (i, o) => runTirion(i, { ...o, cwd: opts.targetDir ?? process.cwd() }) })
+        : null;
       const { state } = await runNight({
         ...opts,
+        diffReviewer,
         project: opts.project ?? opts.sonarProject,
         queue: shared.issues ?? undefined,
         triage: shared.triage ?? undefined
@@ -143,7 +149,7 @@ export function buildOmegaWorkflow(opts = {}) {
   return defineWorkflow({
     id: "afterhours-night-janitor",
     name: "AfterHours Night Janitor",
-    description: "Scout -> Janitor (Tirion+Verifier, checkpoint per issue) -> Reporter",
+    description: "Scout -> Triage -> Janitor (with Diff-Review, Tirion + Verifier) -> Report",
     steps: [
       inputStep("input"),
       toolStep("scout", scout),

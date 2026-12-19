@@ -110,7 +110,8 @@ export async function runNight({
   queue: queueOverride = null,
   triage = null,
   dailyTokenCap = 2000000,
-  measuredTokensPerFix = 60000
+  measuredTokensPerFix = 60000,
+  diffReviewer = null
 } = {}) {
   const lock = new JanitorLock(join(runsDir, ".janitor.lock"));
   if (!lock.acquire()) {
@@ -357,6 +358,20 @@ export async function runNight({
                     }
                   } catch {}
                 }
+                if (gitReset && existsSync(".git")) {
+                  resetWorktree(store, item.issueKey, gitReset);
+                }
+                break;
+              }
+            }
+
+            if (diffReviewer && !dryRun && changedFiles.length > 0) {
+              const review = await diffReviewer(item, changedFiles);
+              store.log("omega.review", { issue: item.issueKey, decision: review.decision, reason: review.reason, fallback: !!review.fallback });
+              if (review.decision === "reject") {
+                item.status = "needs-human";
+                item.reason = "omega diff-review rejected: " + review.reason;
+                restoreSnapshot(targetDir, snapshotFiles);
                 if (gitReset && existsSync(".git")) {
                   resetWorktree(store, item.issueKey, gitReset);
                 }
