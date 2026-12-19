@@ -14,7 +14,7 @@ demo ≤3min, feedback form. Judging: Tirion/Sonar 25, Omega 25,
 Together 20, Real-team 20, Demo 10.
 
 ## Repos / current verified state (19 Dec ~19:05 IST)
-- github.com/MohammadArsalan2049/afterhours main head a9bfa79 (+ this
+- github.com/MohammadArsalan2049/afterhours main head aacb905 (+ this
   package commit), Sonar gate OK, 0 open (preflight API-verified).
 - github.com/MohammadArsalan2049/afterhours-target main protected:
   PR required, SonarCloud Code Analysis required, no bypass incl admins.
