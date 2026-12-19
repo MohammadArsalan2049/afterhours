@@ -39,7 +39,7 @@ export function renderReport(state, log = []) {
     }
   }
 
-  const families = Object.keys(familyMap).sort();
+  const families = Object.keys(familyMap).sort((a, b) => a.localeCompare(b));
   const familyRows = families.map(f => {
     const data = familyMap[f];
     return `| ${f} | ${data.attempted} | ${data.fixed} | ${data.rest} | ${data.attempts} | ${data.inputTokens} |`;
