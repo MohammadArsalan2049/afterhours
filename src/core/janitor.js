@@ -111,7 +111,11 @@ export async function runNight({
   triage = null,
   dailyTokenCap = 2000000,
   measuredTokensPerFix = 60000,
-  diffReviewer = null
+  diffReviewer = null,
+  familyCooldownSlots = 3,
+  rpdCap = 500,
+  rpdGuardFraction = 0.8,
+  requestsPerAttemptCap = 6
 } = {}) {
   const lock = new JanitorLock(join(runsDir, ".janitor.lock"));
   if (!lock.acquire()) {
@@ -184,11 +188,24 @@ export async function runNight({
 
   let consecutiveFailures = 0;
   const familyFailures = new Map();
+  const suffixOf = q => q.rule ? (q.rule.includes(":") ? q.rule.split(":").pop() : q.rule) : "unknown";
+  let slot = Number(state.slot ?? 0);
+  const familyDeferredUntil = new Map(Object.entries(state.familyDeferredUntil ?? {}).map(([k,v])=>[k,Number(v)]));
+  if (!state.rpdRequestsEstimate) state.rpdRequestsEstimate = Number(env.NIGHT_RPD_ALREADY_USED ?? 0);
+  store.log("rpd.guard", { cap: rpdCap, guardAt: Math.floor(rpdCap*rpdGuardFraction), alreadyUsedEstimate: state.rpdRequestsEstimate, requestsPerAttemptCap });
 
   try {
       while (true) {
-        for (const item of state.queue) {
-          if (DONE.includes(item.status)) continue; // resume: never redo finished
+        while (true) {
+          const pending = state.queue.filter(q => !DONE.includes(q.status));
+          if (!pending.length) break;
+          let item = pending.find(q => (familyDeferredUntil.get(suffixOf(q)) ?? 0) <= slot);
+          if (!item) { // all remaining in cooldown: earliest resumes, never permanent/deadlocked
+            item = [...pending].sort((a,b)=>(familyDeferredUntil.get(suffixOf(a))??0)-(familyDeferredUntil.get(suffixOf(b))??0))[0];
+            store.log("family.cooldown_expired", { rule: suffixOf(item), slot, resumeSlot: familyDeferredUntil.get(suffixOf(item)) ?? slot, forced: true });
+            familyDeferredUntil.delete(suffixOf(item));
+          }
+          slot += 1; state.slot = slot;
           state.currentIssueKey = item.issueKey;
           while (item.attempts < maxAttempts && !DONE.includes(item.status)) {
             item.attempts += 1; item.status = "fixing";
@@ -207,6 +224,11 @@ export async function runNight({
               break;
             }
 
+            if (!dryRun && (state.rpdRequestsEstimate ?? 0) + requestsPerAttemptCap > Math.floor(rpdCap * rpdGuardFraction)) {
+              store.log("rpd.cap_reached", { rpdRequestsEstimate: state.rpdRequestsEstimate, guardAt: Math.floor(rpdCap*rpdGuardFraction), cap: rpdCap });
+              for (const qItem of state.queue) if (!DONE.includes(qItem.status)) { qItem.status = "needs-human"; qItem.reason = `RPD guard: estimated ${state.rpdRequestsEstimate}/${rpdCap} requests used — parked before provider ceiling, retry next Pacific day`; }
+              break;
+            }
             const estimate = Math.max(estimateTokens(buildPrompt(item)) + 1024, dryRun ? 0 : 40000);
             const w = tokenLimiter.waitMs(estimate);
             if (w > 0) {
@@ -259,6 +281,7 @@ export async function runNight({
 
             fix = await fixer(item, { dryRun: false, cwd: targetDir });
             state.modelRequests += 1;
+            state.rpdRequestsEstimate = (state.rpdRequestsEstimate ?? 0) + Number(fix.usage?.requests ?? fix.requests ?? fix.maxModelRequests ?? requestsPerAttemptCap);
             state.inputTokensTotal = (state.inputTokensTotal ?? 0) + (fix.usage?.inputTokens ?? 0);
             store.log('tirion.done', {issue:item.issueKey, exit:fix.exitCode, dryRun:fix.dryRun, findings:fix.findings??null, usage:fix.usage??null, copiedBack:fix.copiedBack??null, detail:fix.detail?fix.detail.slice(-300):null});
 
@@ -470,12 +493,10 @@ export async function runNight({
               familyFailures.set(ruleSuffix, fails);
               consecutiveFailures++;
               if (fails >= 2) {
-                store.log("family.deferred", { rule: ruleSuffix, count: fails });
-                // Move all remaining queued items of that family to end of queue
-                const queueArr = state.queue;
-                const famItems = queueArr.filter(q => !DONE.includes(q.status) && q.rule && (q.rule === ruleSuffix || q.rule.endsWith(":" + ruleSuffix)));
-                const otherItems = queueArr.filter(q => DONE.includes(q.status) || !(q.rule && (q.rule === ruleSuffix || q.rule.endsWith(":" + ruleSuffix))));
-                state.queue = [...otherItems, ...famItems];
+                const resumeSlot = slot + familyCooldownSlots;
+                familyDeferredUntil.set(ruleSuffix, resumeSlot);
+                state.familyDeferredUntil = Object.fromEntries(familyDeferredUntil);
+                store.log("family.deferred", { rule: ruleSuffix, count: fails, slot, cooldownSlots: familyCooldownSlots, resumeSlot, permanent: false });
                 familyFailures.set(ruleSuffix, 0);
               }
               if (!dryRun && consecutiveFailures >= 3) {

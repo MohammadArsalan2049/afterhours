@@ -99,7 +99,7 @@ export function verifyLogChain(lines) {
 
 export function newState({ runId, queue, maxItems = 40, spendCapUsd = 0, mode = "dry-run" }) {
   return { runId, startedAt: nowIso(), finishedAt: null, mode, queue: queue.slice(0, maxItems),
-    currentIssueKey: null, gateBefore: null, gateAfter: null,
+    currentIssueKey: null, gateBefore: null, gateAfter: null, slot: 0, familyDeferredUntil: {}, rpdRequestsEstimate: 0, inputTokensTotal: 0,
     coverageBefore: null, coverageAfter: null, spendCapUsd, maxItems, modelRequests: 0 };
 }
 export const DONE = ["fixed", "skipped", "needs-human"];

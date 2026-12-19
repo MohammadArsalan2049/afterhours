@@ -28,3 +28,9 @@ the 6-hour unattended window.
 - [ ] Observe: only if FI keys set + rehearsal trace seen; else unset FI_* (non-blocking)
 - [ ] Diff-review stays OFF (gate unmet, docs/omega-reviewer-gate.md)
 - [ ] Calibration S4790/S1523/S5443 NOT done — RPD exhausted 19 Dec; queue stays 22 open (≥18 preserved)
+
+- [ ] `node scripts/preflight.mjs` all PASS (zero Gemini)
+- [ ] Zero-token kill/resume on frozen tag: `node scripts/kill-resume-rehearsal.mjs killresume-frozen-20dec` chainValid true
+- [ ] Rollback: if red by 13:00, revert to `pre-official-20dec` tag (docs/preflight-rollback-smoke-plan.md)
+- [ ] ONE smoke fix after 13:30 IST only, then no Gemini spend until 19:00; official RPD already-used=9, guard 400/500
+- [ ] Family defer is 3-slot cooldown (not permanent) — test green

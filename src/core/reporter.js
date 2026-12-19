@@ -47,7 +47,7 @@ export function renderReport(state, log = []) {
   return `# 🌙 Night Report — ${state.runId}
 **Fixed ${c.fixed} · Skipped ${c.skipped} · Needs human ${c.needsHuman} · Still queued ${c.queued}**
 Mode: ${state.mode} · Gate: ${state.gateBefore ?? "?"} → ${state.gateAfter ?? "?"} · Runtime: ${hours}h (from run log timestamps)
-Model requests: ${state.modelRequests} · Spend cap: $${state.spendCapUsd}
+Model requests: ${state.modelRequests} · RPD estimate: ${state.rpdRequestsEstimate ?? "—"}/500 (guard parks at 400; ≤6 requests/attempt cap, triage ≤3 reserved separately) · Spend cap: $${state.spendCapUsd}
 
 ## Fixed tonight
 | Issue | File | Fix | Status |
@@ -58,6 +58,9 @@ ${fixed.length ? fixed.map(row).join("\n") : "| — | — | nothing claimed fixe
 | Issue | File | Why | Status |
 |---|---|---|---|
 ${rest.length ? rest.map(i => `| ${i.issueKey} | ${i.component} | ${i.reason ?? i.message} | ${i.status} |`).join("\n") : "| — | — | — | — |"}
+
+## Needs-human explanations (what a human should do next)
+${rest.filter(i=>i.status==="needs-human").length ? rest.filter(i=>i.status==="needs-human").map(i=>`- **${i.issueKey}** (${i.rule ?? "rule?"}, ${i.component}${i.line?":"+i.line:""}, attempts ${i.attempts ?? 0}): ${i.reason ?? i.message}. Next: ${/gate/i.test(i.reason??"")?"inspect the closed PR/Sonar new-code issues; fix manually on a branch, never force-merge.":/diff-guard/i.test(i.reason??"")?"review the rejected diff against guard rules; a human may split/approve it manually.":/quota|RPD|exit 75|provider/i.test(i.reason??"")?"retry after the Pacific-midnight (13:30 IST) quota reset; no code change implied.":/tests failed/i.test(i.reason??"")?"reproduce target tests locally; the fix was reverted, so start from clean main.":/omega diff-review/i.test(i.reason??"")?"read the reviewer reason in the log; human decides whether the diff was actually safe.":"inspect log + Sonar issue, then fix manually or requeue for a later run."}`).join("\n") : "- none"}
 
 ## Per-family outcomes and cost
 | Family | Attempted | Fixed | Needs-human/skipped | Attempts sum | Input tokens sum |

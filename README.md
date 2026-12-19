@@ -113,7 +113,7 @@ git author field.
   `docs/claude-judge-review-19dec.md`): isolated single-file Tirion
   workspace, ≤6 model requests/fix, exit-75 salvage without redo,
   budget guard (80% daily cap computes pace), easy-family queue order,
-  family defer + circuit breaker, idempotent PR reuse, Omega trace
+  family defer (3-slot cooldown, retries — not permanent) + circuit breaker, RPD request counting with 400/500 guard, idempotent PR reuse, Omega trace
   (`runs/<runId>.omega-trace.json`, `reports/triage-<runId>.md`).
 - **Supervised fix:** PR #15 merged, **65,342 input tokens** (shakedown
   was ~799k/merged incl. retries), target 27 → 26 open, gate OK/0 here.
@@ -217,7 +217,7 @@ weakening anything. From the Sonar analysis history: the gate went
 # Tirion protected store (tirion auth set google)
 npm install
 npm run doctor        # node/git/tirion/omega/sonar/key/queue check
-npm test              # 50 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
+npm test              # 52 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
 npm run scout         # ranked fixture queue (labelled)
 npm run night         # dry-run night (checkpoint + runs/*.jsonl)
 npm run night:omega   # same inside Omega workflow (scout→triage→janitor→report)
