@@ -178,3 +178,21 @@ test("canary never appears in run log file; hash chain still valid", () => {
   assert.match(raw, /\[REDACTED\]/);
   assert.ok(verifyLogChain(store.readLog()));
 });
+
+test("canary never appears in checkpoint file; load round-trips scrubbed", () => {
+  const store = new RunStore({ runsDir: tmp(), runId: "canary-checkpoint" });
+  store.saveCheckpoint({ runId: "canary-checkpoint", currentIssueKey: "k1",
+    note: `leaked ${CANARY}`,
+    queue: [{ issueKey: "k1", status: "queued",
+      detail: `Bearer ${CANARY}`, nested: { api_key: CANARY } }] });
+  const raw = readFileSync(store.checkpointPath, "utf8");
+  assert.ok(!raw.includes(CANARY), "canary leaked into checkpoint file");
+  assert.ok(!raw.includes("CANARY"));
+  assert.match(raw, /\[REDACTED\]/);
+  const loaded = store.loadCheckpoint();
+  assert.equal(loaded.currentIssueKey, "k1");
+  assert.equal(loaded.queue.length, 1);
+  assert.ok(loaded.savedAt);
+  const logRaw = readFileSync(store.logPath, "utf8");
+  assert.ok(!logRaw.includes(CANARY), "canary leaked into log via checkpoint");
+});

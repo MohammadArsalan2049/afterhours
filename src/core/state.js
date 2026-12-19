@@ -49,8 +49,9 @@ export class RunStore {
 
   saveCheckpoint(state) {
     mkdirSync(dirname(this.checkpointPath), { recursive: true });
+    const scrubbedState = scrubValue(state);
     const tmp = this.checkpointPath + ".tmp";
-    const data = JSON.stringify({ ...state, savedAt: nowIso() }, null, 2);
+    const data = JSON.stringify({ ...scrubbedState, savedAt: nowIso() }, null, 2);
     try {
       const fd = openSync(tmp, "w");
       writeSync(fd, data);
@@ -66,9 +67,9 @@ export class RunStore {
       import("node:fs").then(fs => fs.closeSync(dirFd)).catch(() => {});
     } catch {}
 
-    this.log("checkpoint", { current: state.currentIssueKey ?? null,
-      done: state.queue.filter(i => ["fixed","skipped","needs-human"].includes(i.status)).length,
-      queue: state.queue.length });
+    this.log("checkpoint", { current: scrubbedState.currentIssueKey ?? null,
+      done: scrubbedState.queue.filter(i => ["fixed","skipped","needs-human"].includes(i.status)).length,
+      queue: scrubbedState.queue.length });
   }
 
   loadCheckpoint() {

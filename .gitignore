@@ -1,4 +1,11 @@
 .env
 node_modules/
 coverage/
+# Checkpoint + lock are local runtime state, never committed.
 runs/*.checkpoint.json
+runs/*.checkpoint.json.tmp
+runs/.janitor.lock
+runs/*.lock
+# Run logs (runs/*.jsonl) are deliberately committed as evidence;
+# they are secret-scrubbed on write (see src/core/scrub.js).
+runs/chain-test-*.jsonl
