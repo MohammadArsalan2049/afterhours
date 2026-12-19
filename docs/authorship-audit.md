@@ -95,3 +95,9 @@ UTC commits are 19 Dec IST).
   Future run commits should stay one-issue-per-PR so this stays auditable.
 - No commit in either repo is attributed to Claude (review-only) or to
   Omega/Gemini directly (runtime/model, not authors).
+
+## Addendum — supervised PR rehearsal (19 Dec 2026)
+- Target PR #1 green throwaway: Muse comment change, merged ba2992d.
+- Target PR #2 red throwaway: Muse deliberate eval, closed, needs-human issue #3.
+- Target PR #4 real S2245 fix: Tirion session sess_75b2103cc82b2640 wrote the 1-line change; Muse inspected diff, opened/merged PR after gate OK, squash baccaac9.
+- AfterHours diff-guard whitelist extension: Tirion session sess_fb003257c6f686b8.

@@ -1,0 +1,10 @@
+{"ts":"2026-12-19T01:01:55Z","event":"rehearsal.start","note":"supervised live PR test, outside official window"}
+{"ts":"2026-12-19T01:02:02Z","event":"pr.green.sonar","pr":1,"gate":"OK","check":"SonarCloud Code Analysis","conclusion":"success","newIssues":0}
+{"ts":"2026-12-19T01:04:00Z","event":"pr.green.merged","pr":1,"sha":"ba2992d68565cdcb3d1a9d551a8ac6ca57510249"}
+{"ts":"2026-12-19T01:06:11Z","event":"pr.red.sonar","pr":2,"gate":"ERROR","check":"SonarCloud Code Analysis","conclusion":"failure","newSecurityRating":4}
+{"ts":"2026-12-19T01:06:30Z","event":"pr.red.needs_human","issue":3,"rule":"javascript:S1523"}
+{"ts":"2026-12-19T01:06:40Z","event":"pr.red.closed","pr":2}
+{"ts":"2026-12-19T01:07:19Z","event":"fix.tirion","issueKey":"AaKLux9HadCyEqbCssBK","rule":"javascript:S2245","file":"src/auth.js","line":122,"session":"sess_75b2103cc82b2640","inputTokens":38651,"outputTokens":305,"seconds":5,"tests":"72/72"}
+{"ts":"2026-12-19T01:08:31Z","event":"pr.real.sonar","pr":4,"gate":"OK","check":"SonarCloud Code Analysis","conclusion":"success","newIssues":0}
+{"ts":"2026-12-19T01:08:45Z","event":"pr.real.merged","pr":4,"sha":"baccaac9d5608ed3b31b65a07b37aba1f3857d26"}
+{"ts":"2026-12-19T01:09:14Z","event":"sonar.main","project":"MohammadArsalan2049_afterhours-target","openIssuesBefore":32,"openIssuesAfter":31}

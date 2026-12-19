@@ -1,5 +1,6 @@
 export const DEFAULT_WHITELIST = [
-  "S1481", "S1854", "S2486", "S117", "S1871", "S3699", "S8786", "S4036", "S2068"
+  "S1481", "S1854", "S2486", "S117", "S1871", "S3699", "S8786", "S4036", "S2068",
+  "S5852", "S5443", "S4790", "S2245", "S1523"
 ];
 
 export function checkDiff({ files = [], rule, maxFiles = 3, maxLines = 60, whitelist = DEFAULT_WHITELIST } = {}) {

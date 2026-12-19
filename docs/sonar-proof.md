@@ -102,3 +102,14 @@ done
    merged commit SHAs; cross-check against the hash-chained run log.
 5. Save the after-run pull as `reports/sonar-after-<date>.json` in the
    same shape as the baseline file.
+
+## Rehearsal update — supervised live PR test (19 Dec 2026, ~06:32–06:40 IST)
+
+Sonar **does analyze PRs under automatic analysis** (no CI scan needed):
+check run name **`SonarCloud Code Analysis`** on afterhours-target.
+
+- Green throwaway PR [#1](https://github.com/MohammadArsalan2049/afterhours-target/pull/1): gate **OK**, check success, 0 new issues, merged `ba2992d`.
+- Red throwaway PR [#2](https://github.com/MohammadArsalan2049/afterhours-target/pull/2) (deliberate eval): gate **ERROR** (new security rating 4), check failure, closed by pr-gate logic, needs-human [issue #3](https://github.com/MohammadArsalan2049/afterhours-target/issues/3) filed live.
+- Real fix PR [#4](https://github.com/MohammadArsalan2049/afterhours-target/pull/4): S2245 `AaKLux9HadCyEqbCssBK` auth.js:122, Tirion 1-line fix, gate **OK**, merged `baccaac9`.
+- Target main re-analysis 2026-12-19T01:09:14Z: **32 → 31 open issues** (Sonar API).
+- Fix cost: 38,651 input + 305 output tokens, 5s Tirion session `sess_75b2103cc82b2640`.
