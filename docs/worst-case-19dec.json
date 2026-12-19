@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-19",
+  "geminiSpend": 0,
+  "ok": true,
+  "scenarios": [
+    {
+      "name": "all-fail",
+      "fixed": 0,
+      "needsHuman": 12,
+      "queued": 0,
+      "chainValid": true,
+      "rpdEstimate": 144,
+      "explained": true,
+      "reasons": [
+        "tirion exit 1"
+      ]
+    },
+    {
+      "name": "quota-exit75-nodiff",
+      "fixed": 0,
+      "needsHuman": 2,
+      "queued": 0,
+      "chainValid": true,
+      "rpdEstimate": 24,
+      "explained": true,
+      "reasons": [
+        "provider error (exit 75), retry later"
+      ]
+    },
+    {
+      "name": "tests-always-fail",
+      "fixed": 0,
+      "needsHuman": 1,
+      "queued": 0,
+      "chainValid": true,
+      "rpdEstimate": 12,
+      "explained": true,
+      "reasons": [
+        "tests failed after fix — revert branch, needs human"
+      ]
+    },
+    {
+      "name": "rpd-exhausted",
+      "fixed": 0,
+      "needsHuman": 1,
+      "queued": 0,
+      "chainValid": true,
+      "rpdEstimate": 499,
+      "explained": true,
+      "reasons": [
+        "RPD guard: estimated 499/500 requests used — parked before provider ceiling, retry next Pacific day"
+      ]
+    },
+    {
+      "name": "only-deferred-family",
+      "fixed": 0,
+      "needsHuman": 3,
+      "queued": 0,
+      "chainValid": true,
+      "rpdEstimate": 18,
+      "explained": true,
+      "reasons": [
+        "tirion exit 1"
+      ]
+    },
+    {
+      "name": "crash-resume",
+      "resumed": true,
+      "chainValid": true,
+      "statuses": [
+        "skipped",
+        "skipped"
+      ],
+      "modelRequests": 0
+    }
+  ]
+}
