@@ -142,3 +142,18 @@ wiring push `e5e66a8` to afterhours main, Sonar gate OK / 0 open after.
   resumed from checkpoint (`run.resume`), zero redo of finished work,
   PR #12 gate-closed + needs-human filed, run completed. Hash chains verify
   for all three logs.
+
+## Context optimization + supervised fix (19 Dec evening)
+
+- Judge-review fixes implemented (`docs/claude-judge-review-19dec.md`):
+  isolated single-file Tirion workspace, max 6 model requests, exit-75
+  salvage (no redo, attempt not counted), budget guard, easy-family queue
+  order, family defer + circuit breaker, idempotent PR reuse, Omega trace.
+- Supervised fix `supervised-opt-19dec`: S4036 src/reports.js:126,
+  **PR #15 merged**, 1 attempt, **65,342 input tokens** (vs ~799k/merged
+  in shakedown incl. retries; ≤150k GO gate passed).
+- Target Sonar open issues: **27 → 26** (API pull after merge).
+  AfterHours gate **OK, 0 open**.
+- Budget math: 65k/fix, 80% of 2M daily cap = 1.6M → ~24 budget slots;
+  6 h at 12 min pace = 30 time slots, budget guard will slow pace to
+  ~15 min to span the window. Attempt cap 2/issue.

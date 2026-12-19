@@ -1,11 +1,13 @@
 import { execFile, spawn } from "node:child_process";
-import { existsSync, readFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, mkdirSync, mkdtempSync, rmSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { scrubSecrets } from "../core/scrub.js";
 
 export function buildPrompt(issue) {
-  if (issue.rawPrompt) return issue.rawPrompt;
+  if (issue.rawPrompt) {
+    return issue.rawPrompt + "\nAnswer directly from the prompt. Do not explore files or run commands.";
+  }
   const msg = scrubSecrets(issue.message ?? "");
   const truncatedMsg = msg.length > 300 ? msg.slice(0, 300) : msg;
   return [
@@ -13,22 +15,52 @@ export function buildPrompt(issue) {
     `Rule: ${issue.rule}  File: ${issue.component}${issue.line ? ":" + issue.line : ""}`,
     `Issue: ${truncatedMsg}`,
     "edit ONLY named file, keep behaviour, do NOT commit/branch/push, no test/config edits, no NOSONAR",
+    "Workspace has ONLY this file. No exploring/git/tests/shell. Edit, then stop."
   ].join("\n");
 }
 
 /** Tirion headless worker. dryRun=true (default without a model key):
  *  returns the exact plan/command, changes nothing, claims no fix. */
 export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirion-result.json",
-    timeoutMs = 8 * 60_100, cwd = process.cwd(), spawnImpl = spawn } = {}) {
+    timeoutMs = 5 * 60_000, cwd = process.cwd(), spawnImpl = spawn,
+    maxModelRequests = 6, isolated = true } = {}) {
   const prompt = buildPrompt(issue);
   const binPath = join(homedir(), ".local", "bin", "tirion");
-  const resultPath = !resultFile || resultFile.startsWith("/") ? resultFile : join(cwd, resultFile);
+
+  const isRelFile = !issue.rawPrompt && typeof issue.component === "string" && issue.component.includes("/") && /\.(js|ts|json|md)$/i.test(issue.component) && !issue.component.includes("..");
+  let tempDir = null;
+  let runCwd = cwd;
+  let actualResultFile = resultFile;
+
+  if (isolated && !dryRun) {
+    try {
+      tempDir = mkdtempSync(join(tmpdir(), "afterhours-fix-"));
+      runCwd = tempDir;
+      if (isRelFile) {
+        const srcFile = join(cwd, issue.component);
+        const destFile = join(tempDir, issue.component);
+        if (existsSync(srcFile)) {
+          mkdirSync(dirname(destFile), { recursive: true });
+          copyFileSync(srcFile, destFile);
+        }
+      }
+      actualResultFile = !resultFile || resultFile.startsWith("/") ? resultFile : join(tempDir, resultFile);
+    } catch {
+      runCwd = cwd;
+      tempDir = null;
+      actualResultFile = resultFile;
+    }
+  }
+
+  const resultPath = !actualResultFile || actualResultFile.startsWith("/") ? actualResultFile : join(runCwd, actualResultFile);
   mkdirSync(dirname(resultPath), { recursive: true });
 
   const argv = [
     "--build-provider-profile", "google",
     "--build-base-model", "gemini-flash-lite-latest",
-    "--max-model-requests", "25",
+    "--max-model-requests", String(maxModelRequests),
+    "--reasoning-effort", "low",
+    "--max-output-tokens", "2048",
     "--prompt", prompt,
     "--prompt-permission-mode", "auto-approve-ask",
     "--format", "result-json",
@@ -38,16 +70,43 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
 
   if (dryRun) {
     return { ok: true, dryRun: true, exitCode: 0, resultFile,
+      maxModelRequests, isolated,
       command: [binPath, ...argv], prompt, findings: null,
-      note: "dry-run: no model called, no files changed" };
+      note: "dry-run: no model called, no files changed",
+      copiedBack: false, fileChanged: false };
   }
+
+  const cleanupAndCopyBack = () => {
+    let copiedBack = false;
+    let fileChanged = false;
+    if (tempDir && isRelFile) {
+      const tempFilePath = join(tempDir, issue.component);
+      const origFilePath = join(cwd, issue.component);
+      if (existsSync(tempFilePath)) {
+        let tempContent = "";
+        let origContent = "";
+        try { tempContent = readFileSync(tempFilePath, "utf8"); } catch {}
+        try { origContent = existsSync(origFilePath) ? readFileSync(origFilePath, "utf8") : ""; } catch {}
+        if (tempContent !== origContent) {
+          try {
+            mkdirSync(dirname(origFilePath), { recursive: true });
+            copyFileSync(tempFilePath, origFilePath);
+            copiedBack = true;
+            fileChanged = true;
+          } catch {}
+        }
+      }
+      try { rmSync(tempDir, { recursive: true, force: true }); } catch {}
+    }
+    return { copiedBack, fileChanged };
+  };
 
   return new Promise(resolve => {
     let stdoutData = "";
     let stderrData = "";
     const child = spawnImpl(binPath, argv, {
       timeout: timeoutMs,
-      cwd,
+      cwd: runCwd,
       detached: true,
       stdio: ["ignore", "pipe", "pipe"]
     });
@@ -65,6 +124,7 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
 
     child.on("error", err => {
       clearTimeout(timer);
+      const { copiedBack, fileChanged } = cleanupAndCopyBack();
       const exitCode = typeof err.code === "number" ? err.code : 1;
       const combined = stdoutData + "\n" + stderrData + "\n" + err.message;
       const isRateLimit = /429|quota|rate-limit/i.test(combined);
@@ -79,7 +139,9 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
         findings: null,
         retryLater: isRateLimit || exitCode === 75,
         detail,
-        usage: null
+        usage: null,
+        copiedBack,
+        fileChanged
       });
     });
 
@@ -90,6 +152,7 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       if (existsSync(resultPath)) {
         try { result = JSON.parse(readFileSync(resultPath, "utf8")); } catch {}
       }
+      const { copiedBack, fileChanged } = cleanupAndCopyBack();
       const combined = stdoutData + "\n" + stderrData + (result ? JSON.stringify(result) : "");
       const isRateLimit = /429|quota|rate-limit/i.test(combined);
       const findings = result?.findings?.length ?? result?.vortex?.findings ?? null;
@@ -97,17 +160,46 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       const finalExit = isRateLimit ? 75 : exitCode;
       const detailRaw = scrubSecrets(combined.slice(-4000));
       const detail = detailRaw.length > 4000 ? detailRaw.slice(0, 4000) : detailRaw;
-      
+
       const extractUsage = obj => {
         if (!obj || typeof obj !== "object") return null;
+        if (obj.turn && typeof obj.turn === "object") {
+          const u = obj.turn;
+          const inputTokens = u.inputTokens ?? u.input_tokens ?? u.promptTokens ?? u.prompt_tokens ?? null;
+          const outputTokens = u.outputTokens ?? u.output_tokens ?? u.completionTokens ?? u.completion_tokens ?? null;
+          const totalTokens = (inputTokens != null && outputTokens != null) ? (inputTokens + outputTokens) : (u.totalTokens ?? u.total_tokens ?? u.tokens ?? null);
+          if (inputTokens != null || outputTokens != null || totalTokens != null) {
+            return { ...(inputTokens != null ? { inputTokens } : {}), ...(outputTokens != null ? { outputTokens } : {}), ...(totalTokens != null ? { totalTokens: totalTokens ?? (inputTokens + outputTokens) } : (inputTokens != null && outputTokens != null ? { totalTokens: inputTokens + outputTokens } : {})) };
+          }
+        }
+        if (obj.session && typeof obj.session === "object") {
+          const u = obj.session;
+          const inputTokens = u.inputTokens ?? u.input_tokens ?? u.promptTokens ?? u.prompt_tokens ?? null;
+          const outputTokens = u.outputTokens ?? u.output_tokens ?? u.completionTokens ?? u.completion_tokens ?? null;
+          const totalTokens = (inputTokens != null && outputTokens != null) ? (inputTokens + outputTokens) : (u.totalTokens ?? u.total_tokens ?? u.tokens ?? null);
+          if (inputTokens != null || outputTokens != null || totalTokens != null) {
+            return { ...(inputTokens != null ? { inputTokens } : {}), ...(outputTokens != null ? { outputTokens } : {}), ...(totalTokens != null ? { totalTokens: totalTokens ?? (inputTokens + outputTokens) } : (inputTokens != null && outputTokens != null ? { totalTokens: inputTokens + outputTokens } : {})) };
+          }
+        }
+        if (obj.usage && typeof obj.usage === "object" && obj.usage.turn && typeof obj.usage.turn === "object") {
+          const u = obj.usage.turn;
+          const inputTokens = u.inputTokens ?? u.input_tokens ?? u.promptTokens ?? u.prompt_tokens ?? null;
+          const outputTokens = u.outputTokens ?? u.output_tokens ?? u.completionTokens ?? u.completion_tokens ?? null;
+          const totalTokens = (inputTokens != null && outputTokens != null) ? (inputTokens + outputTokens) : (u.totalTokens ?? u.total_tokens ?? u.tokens ?? null);
+          if (inputTokens != null || outputTokens != null || totalTokens != null) {
+            return { ...(inputTokens != null ? { inputTokens } : {}), ...(outputTokens != null ? { outputTokens } : {}), ...(totalTokens != null ? { totalTokens: totalTokens ?? (inputTokens + outputTokens) } : (inputTokens != null && outputTokens != null ? { totalTokens: inputTokens + outputTokens } : {})) };
+          }
+        }
         for (const [k, v] of Object.entries(obj)) {
-          if (/usage/i.test(k) && v && typeof v === "object") {
+          if (/usage|turn|session/i.test(k) && v && typeof v === "object") {
             const u = v;
             const inputTokens = u.inputTokens ?? u.input_tokens ?? u.promptTokens ?? u.prompt_tokens ?? null;
             const outputTokens = u.outputTokens ?? u.output_tokens ?? u.completionTokens ?? u.completion_tokens ?? null;
-            const totalTokens = u.totalTokens ?? u.total_tokens ?? u.tokens ?? (inputTokens != null && outputTokens != null ? inputTokens + outputTokens : null);
+            const totalTokens = (inputTokens != null && outputTokens != null)
+              ? (inputTokens + outputTokens)
+              : (u.totalTokens ?? u.total_tokens ?? u.tokens ?? null);
             if (inputTokens != null || outputTokens != null || totalTokens != null) {
-              return { ...(inputTokens != null ? { inputTokens } : {}), ...(outputTokens != null ? { outputTokens } : {}), ...(totalTokens != null ? { totalTokens } : {}) };
+              return { ...(inputTokens != null ? { inputTokens } : {}), ...(outputTokens != null ? { outputTokens } : {}), ...(totalTokens != null ? { totalTokens: totalTokens ?? (inputTokens + outputTokens) } : (inputTokens != null && outputTokens != null ? { totalTokens: inputTokens + outputTokens } : {})) };
             }
           }
           if (v && typeof v === "object") {
@@ -119,14 +211,20 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       };
 
       const usage = extractUsage(result) || extractUsage({ stdoutData, stderrData }) || (() => {
-        const inMatch = combined.match(/(?:input[_\s]?tokens?|prompt[_\s]?tokens?)[^\d]*(\d+)/i);
-        const outMatch = combined.match(/(?:output[_\s]?tokens?|completion[_\s]?tokens?)[^\d]*(\d+)/i);
+        const inMatch = combined.match(/(\d+)\s+input\s+and\s+(\d+)\s+output\s+tokens/i) || combined.match(/(?:input[_\s]?tokens?|prompt[_\s]?tokens?)[^\d]*(\d+)/i);
+        const outMatch = combined.match(/(\d+)\s+input\s+and\s+(\d+)\s+output\s+tokens/i) || combined.match(/(?:output[_\s]?tokens?|completion[_\s]?tokens?)[^\d]*(\d+)/i);
         const totMatch = combined.match(/(?:total[_\s]?tokens?|tokens?)[^\d]*(\d+)/i);
-        if (inMatch || outMatch || totMatch) {
+        const singleInMatch = combined.match(/(\d+)\s+input\s+tokens/i);
+        if (inMatch || outMatch || totMatch || singleInMatch) {
+          const inputTokens = singleInMatch ? Number(singleInMatch[1]) : (inMatch ? Number(inMatch[1]) : null);
+          const outputTokens = (inMatch && inMatch[2]) ? Number(inMatch[2]) : (outMatch ? Number(outMatch[1]) : null);
+          const totalTokens = (inputTokens != null && outputTokens != null)
+            ? (inputTokens + outputTokens)
+            : (totMatch ? Number(totMatch[1]) : (inputTokens != null ? inputTokens : null));
           return {
-            ...(inMatch ? { inputTokens: Number(inMatch[1]) } : {}),
-            ...(outMatch ? { outputTokens: Number(outMatch[1]) } : {}),
-            ...(totMatch ? { totalTokens: Number(totMatch[1]) } : {})
+            ...(inputTokens != null ? { inputTokens } : {}),
+            ...(outputTokens != null ? { outputTokens } : {}),
+            ...(totalTokens != null ? { totalTokens } : {})
           };
         }
         return null;
@@ -143,7 +241,9 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
         phase,
         retryLater: isRateLimit || finalExit === 75,
         detail,
-        usage
+        usage,
+        copiedBack,
+        fileChanged
       });
     });
   });

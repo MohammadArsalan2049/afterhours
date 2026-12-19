@@ -1,0 +1,99 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { EventEmitter } from "node:events";
+import { runTirion, buildPrompt } from "../src/workers/tirion.js";
+import { rankQueue } from "../src/core/scout.js";
+import { computePace, runNight } from "../src/core/janitor.js";
+import { runPrGateFlow } from "../src/core/pr-gate.js";
+
+test("isolated tirion: only named file in cwd, cap 6, copy-back on exit75", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "ah-test-"));
+  mkdirSync(join(cwd, "src"), { recursive: true });
+  writeFileSync(join(cwd, "src/a.js"), "const x = Math.random();\n");
+  writeFileSync(join(cwd, "src/b.js"), "secret other file\n");
+  let seenCwd, seenArgv, seenFiles;
+  const spawnImpl = (bin, argv, opts) => {
+    seenArgv = argv; seenCwd = opts.cwd;
+    seenFiles = readdirSync(join(opts.cwd, "src"));
+    writeFileSync(join(opts.cwd, "src/a.js"), "const x = 1;\n");
+    const child = new EventEmitter();
+    child.stdout = new EventEmitter(); child.stderr = new EventEmitter();
+    child.pid = 999999;
+    setImmediate(() => { child.stdout.emit("data", Buffer.from("429 quota 40000 input and 300 output tokens")); child.emit("close", 75); });
+    return child;
+  };
+  const res = await runTirion(
+    { rule: "javascript:S2245", component: "src/a.js", line: 1, message: "weak random" },
+    { dryRun: false, cwd, spawnImpl });
+  assert.deepEqual(seenFiles, ["a.js"]);
+  assert.notEqual(seenCwd, cwd);
+  assert.equal(seenArgv[seenArgv.indexOf("--max-model-requests") + 1], "6");
+  assert.equal(res.exitCode, 75);
+  assert.equal(res.retryLater, true);
+  assert.equal(res.copiedBack, true);
+  assert.equal(readFileSync(join(cwd, "src/a.js"), "utf8"), "const x = 1;\n");
+  assert.equal(res.usage.inputTokens, 40000);
+  assert.equal(res.usage.totalTokens, 40300);
+});
+
+test("prompt forbids exploration", () => {
+  assert.match(buildPrompt({ rule: "r", component: "src/a.js", message: "m" }), /ONLY this file/);
+});
+
+test("queue: easy families first, S5852/S4790 late", () => {
+  const q = rankQueue([
+    { issueKey: "1", rule: "javascript:S4790", severity: "CRITICAL", effortMinutes: 5 },
+    { issueKey: "2", rule: "javascript:S2245", severity: "MINOR", effortMinutes: 30 },
+    { issueKey: "3", rule: "javascript:S5852", severity: "CRITICAL", effortMinutes: 5 },
+    { issueKey: "4", rule: "javascript:S4036", severity: "MINOR", effortMinutes: 30 },
+  ]);
+  assert.deepEqual(q.map(i => i.issueKey), ["2", "4", "3", "1"]);
+});
+
+test("computePace: 12min when budget spans, slower when costly", () => {
+  const cheap = computePace({ measuredTokensPerFix: 50000, dailyTokenCap: 2000000, durationMs: 21600000, paceMs: 720000 });
+  assert.equal(cheap.paceMs, 720000);
+  const costly = computePace({ measuredTokensPerFix: 200000, dailyTokenCap: 2000000, durationMs: 21600000, paceMs: 720000 });
+  assert.ok(costly.paceMs > 720000 && costly.paceMs <= 25 * 60000);
+});
+
+test("pr-gate reuses existing open PR (idempotent)", async () => {
+  let created = 0;
+  const github = {
+    createBranch: async () => {}, pushFiles: async () => {},
+    listPullRequests: async () => [{ number: 42, head: { ref: "afterhours/key1" } }],
+    createPullRequest: async () => { created++; return { number: 99 }; },
+    mergePullRequest: async () => {}, closePullRequest: async () => {},
+    getPullRequestUrl: n => `https://example.test/pull/${n}`,
+  };
+  const res = await runPrGateFlow({ issue: { issueKey: "key1", rule: "javascript:S2245" },
+    github, sonar: { project: "p", poll: async () => ({ status: "OK" }) }, files: [] });
+  assert.equal(created, 0);
+  assert.equal(res.prNumber, 42);
+  assert.equal(res.merged, true);
+});
+
+test("janitor salvages exit75 applied fix without counting attempt", async () => {
+  const runsDir = mkdtempSync(join(tmpdir(), "ah-runs-"));
+  const targetDir = mkdtempSync(join(tmpdir(), "ah-target-"));
+  mkdirSync(join(targetDir, "src"), { recursive: true });
+  writeFileSync(join(targetDir, "src/a.js"), "const x = Math.random();\n");
+  const fixer = async () => {
+    writeFileSync(join(targetDir, "src/a.js"), "const x = 1;\n");
+    return { ok: false, exitCode: 75, retryLater: true, dryRun: false,
+      usage: { inputTokens: 40000, outputTokens: 300, totalTokens: 40300 } };
+  };
+  const { state } = await runNight({
+    runId: "salvage-test", runsDir, dryRun: false, targetDir, fixer,
+    verifier: async () => ({ tests: { pass: true }, gate: "green" }),
+    queue: [{ issueKey: "k1", rule: "javascript:S2245", severity: "MAJOR",
+      component: "src/a.js", line: 1, message: "m", status: "queued", attempts: 0 }],
+    sleepImpl: async () => {},
+  });
+  assert.equal(state.queue[0].status, "fixed");
+  assert.equal(state.queue[0].attempts, 0);
+  assert.equal(state.inputTokensTotal, 40000);
+});

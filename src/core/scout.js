@@ -2,8 +2,18 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 export const SEVERITY_RANK = { BLOCKER: 0, CRITICAL: 1, MAJOR: 2, MINOR: 3, INFO: 4 };
+
+export const RULE_PRIORITY = { S2245: 0, S4036: 1, S5443: 2, S1523: 3, S5852: 5, S4790: 6 };
+
+export function rulePriority(rule) {
+  if (!rule) return 4;
+  const suffix = rule.includes(":") ? rule.split(":").pop() : rule;
+  return Object.prototype.hasOwnProperty.call(RULE_PRIORITY, suffix) ? RULE_PRIORITY[suffix] : 4;
+}
+
 export function rankQueue(items) {
   return [...items].sort((a, b) =>
+    (rulePriority(a.rule) - rulePriority(b.rule)) ||
     (SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]) ||
     ((a.effortMinutes ?? 30) - (b.effortMinutes ?? 30)) ||
     a.issueKey.localeCompare(b.issueKey));

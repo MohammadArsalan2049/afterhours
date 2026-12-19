@@ -77,7 +77,30 @@ git author field.
   never weakened; diff guard rejects `NOSONAR`, Sonar/gate config edits,
   test deletions/skips and oversized diffs.
 
-## Status (19 Dec 2026, after second review)
+## Status (19 Dec 2026, after shakedown + context optimization)
+
+> **Target gate red is expected** — `afterhours-target` is seeded with
+> realistic flaws (disclosed below); its Sonar gate starts red and the
+> janitor turns it green issue by issue. **This repo's gate is green.**
+> **Branch protection IS enabled** on `afterhours-target` main: pull
+> request required, required status check **SonarCloud Code Analysis**,
+> **no bypass** (including admins) — merges cannot skip the gate.
+
+- **Shakedown done:** 3 merged PRs (#6, #9, #10), 3 needs-human honestly
+  handled, kill/resume proven, target 31 → 27 open.
+- **Context optimization done** (judge review,
+  `docs/claude-judge-review-19dec.md`): isolated single-file Tirion
+  workspace, ≤6 model requests/fix, exit-75 salvage without redo,
+  budget guard (80% daily cap computes pace), easy-family queue order,
+  family defer + circuit breaker, idempotent PR reuse, Omega trace
+  (`runs/<runId>.omega-trace.json`, `reports/triage-<runId>.md`).
+- **Supervised fix:** PR #15 merged, **65,342 input tokens** (shakedown
+  was ~799k/merged incl. retries), target 27 → 26 open, gate OK/0 here.
+- **Official run config:** start ~19:00 IST 20 Dec, `--live --omega
+  --pace-ms 720000 --duration-ms 21600000`; budget guard slows pace if
+  measured cost requires it (65k/fix → ~15 min pace spans 6 h within
+  80% of the 2M daily cap); max 2 attempts/issue; freeze checklist in
+  `docs/pre-run-freeze-checklist.md`. Tests 41/41, target 72/72.
 
 - **Target repo done:** `afterhours-target` is its own repo + SonarQube
   project (`MohammadArsalan2049_afterhours-target`), gate **red (ERROR)**,
@@ -153,7 +176,7 @@ weakening anything. From the Sonar analysis history: the gate went
 # Tirion protected store (tirion auth set google)
 npm install
 npm run doctor        # node/git/tirion/omega/sonar/key/queue check
-npm test              # 31 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
+npm test              # 41 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
 npm run scout         # ranked fixture queue (labelled)
 npm run night         # dry-run night (checkpoint + runs/*.jsonl)
 npm run night:omega   # same inside Omega workflow (scout→triage→janitor→report)

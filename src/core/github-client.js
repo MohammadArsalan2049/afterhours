@@ -202,6 +202,11 @@ export function createGithubClient({ owner, repo, token, tokenFile, fetchImpl = 
 
       return { sha: newCommitSha };
     },
+    async listPullRequests({ head, state = "open" } = {}) {
+      const q = new URLSearchParams({ state });
+      if (head) q.set("head", head);
+      return request("GET", `repos/${owner}/${repo}/pulls?${q.toString()}`);
+    },
     async createPullRequest({ title, head, base = "main", body = "" }) {
       return request("POST", `repos/${owner}/${repo}/pulls`, {
         title,

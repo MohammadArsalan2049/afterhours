@@ -63,13 +63,41 @@ export async function runPrGateFlow({
   if (github.createPullRequest) {
     const prTitle = title || `Fix ${issue?.issueKey ?? issue}: ${issue?.rule ?? "issue"}`;
     const prBody = body || "";
-    const pr = await github.createPullRequest({
-      title: prTitle,
-      head: branch,
-      base: "main",
-      body: prBody
-    });
-    prNumber = pr?.number ?? pr?.prNumber ?? 1;
+    if (typeof github.listPullRequests === "function") {
+      try {
+        const openPrs = await github.listPullRequests({ head: branch, state: "open" });
+        if (Array.isArray(openPrs) && openPrs.length > 0) {
+          prNumber = openPrs[0].number;
+          log("pr.reused", { prNumber, branch });
+        }
+      } catch {}
+    }
+    if (prNumber === 1 || !prNumber) {
+      try {
+        const pr = await github.createPullRequest({
+          title: prTitle,
+          head: branch,
+          base: "main",
+          body: prBody
+        });
+        prNumber = pr?.number ?? pr?.prNumber ?? 1;
+      } catch (err) {
+        const msg = String(err?.message || "");
+        if (msg.includes("422") || /already exists/i.test(msg)) {
+          if (typeof github.listPullRequests === "function") {
+            try {
+              const openPrs = await github.listPullRequests({ head: branch, state: "open" });
+              if (Array.isArray(openPrs) && openPrs.length > 0) {
+                prNumber = openPrs[0].number;
+                log("pr.reused", { prNumber, branch });
+              }
+            } catch {}
+          }
+        } else {
+          throw err;
+        }
+      }
+    }
   }
 
   const gateResult = await (sonar?.poll ?? pollPrGate)({

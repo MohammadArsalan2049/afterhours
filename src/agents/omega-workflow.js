@@ -45,9 +45,9 @@ export function buildOmegaWorkflow(opts = {}) {
         severity: i.severity,
         effortMinutes: i.effortMinutes
       }));
-      const prompt = `Rank and triage the following issues. Return JSON only in format {"ranked":["issueKey1","issueKey2",...],"skip":[{"issueKey":"...","reason":"..."}]}:\n${JSON.stringify(compactIssues, null, 2)}`;
+      const prompt = JSON.stringify({ instruction: "Rank and triage issues. Return JSON only in format {\"ranked\":[...],\"skip\":[...]}", issues: compactIssues });
       try {
-        const res = await runTirion({ rawPrompt: prompt, rule: "triage", component: "workflow", message: prompt }, { dryRun: false, cwd: opts.targetDir ?? process.cwd(), ...opts });
+        const res = await runTirion({ rawPrompt: prompt, rule: "triage", component: "workflow", message: prompt }, { dryRun: false, cwd: opts.targetDir ?? process.cwd(), ...opts, maxModelRequests: 3 });
         const text = res.detail ?? '';
         const start = text.indexOf('{');
         const end = text.lastIndexOf('}');
@@ -67,6 +67,52 @@ export function buildOmegaWorkflow(opts = {}) {
           mode: 'live-fallback-deterministic'
         };
       }
+      const applied = applyTriage(issues, shared.triage.rankedKeys, shared.triage.skipKeys);
+      const finalOrder = applied.queue.map(i => i.issueKey);
+      shared.issues = [...applied.queue, ...applied.skipped];
+
+      try {
+        const runsDir = opts.runsDir ?? "runs";
+        mkdirSync(runsDir, { recursive: true });
+        const runId = opts.runId ?? "night";
+        const traceObj = {
+          runId,
+          scoutOrder: issues.map(i => i.issueKey),
+          triage: {
+            mode: shared.triage.mode,
+            ranked: shared.triage.rankedKeys,
+            skipped: shared.triage.skipKeys
+          },
+          finalOrder,
+          ts: new Date().toISOString()
+        };
+        writeFileSync(join(runsDir, `${runId}.omega-trace.json`), JSON.stringify(traceObj, null, 2), "utf8");
+
+        mkdirSync("reports", { recursive: true });
+        const scoutPosMap = new Map(issues.map((i, idx) => [i.issueKey, idx + 1]));
+        const finalPosMap = new Map([...applied.queue, ...applied.skipped].map((i, idx) => [i.issueKey, idx + 1]));
+        const skippedMap = new Map(applied.skipped.map(i => [i.issueKey, i.reason]));
+
+        const mdLines = [
+          `# Triage Report - ${runId}`,
+          ``,
+          `| Position | Issue Key | Rule | Severity | Scout Pos -> Final Pos | Skipped / Reason |`,
+          `|---|---|---|---|---|---|`
+        ];
+        let pos = 1;
+        for (const item of applied.queue) {
+          const sPos = scoutPosMap.get(item.issueKey) ?? "-";
+          mdLines.push(`| ${pos} | ${item.issueKey} | ${item.rule} | ${item.severity} | ${sPos} -> ${pos} | - |`);
+          pos++;
+        }
+        for (const item of applied.skipped) {
+          const sPos = scoutPosMap.get(item.issueKey) ?? "-";
+          const reason = skippedMap.get(item.issueKey) ?? "skipped";
+          mdLines.push(`| - | ${item.issueKey} | ${item.rule} | ${item.severity} | ${sPos} -> - | ${reason} |`);
+        }
+        writeFileSync(join("reports", `triage-${runId}.md`), mdLines.join("\n"), "utf8");
+      } catch {}
+
       return { mode: shared.triage.mode, ranked: shared.triage.rankedKeys, skipped: shared.triage.skipKeys };
     });
 

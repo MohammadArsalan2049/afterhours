@@ -12,6 +12,17 @@ import { fileNeedsHuman } from "./needs-human.js";
 import { applyTriage } from "./triage.js";
 import { runPrGateFlow } from "./pr-gate.js";
 
+export function computePace({ measuredTokensPerFix, dailyTokenCap, durationMs, paceMs }) {
+  const budgetSlots = Math.floor(0.8 * dailyTokenCap / Math.max(measuredTokensPerFix, 1));
+  const timeSlots = paceMs > 0 ? Math.floor(durationMs / paceMs) : Infinity;
+  if (budgetSlots >= timeSlots) {
+    return { paceMs, slots: timeSlots, budgetSlots };
+  }
+  const pace = Math.min(25 * 60_000, Math.ceil(durationMs / Math.max(budgetSlots, 1)));
+  const effectivePace = Math.max(paceMs || 0, pace);
+  return { paceMs: effectivePace, slots: Math.floor(durationMs / effectivePace), budgetSlots };
+}
+
 function resetWorktree(store, issueKey, gitReset, targetDir) {
   if (gitReset && existsSync(".git")) {
     try {
@@ -97,7 +108,9 @@ export async function runNight({
   sonarProject = null,
   pollImpl = null,
   queue: queueOverride = null,
-  triage = null
+  triage = null,
+  dailyTokenCap = 2000000,
+  measuredTokensPerFix = 60000
 } = {}) {
   const lock = new JanitorLock(join(runsDir, ".janitor.lock"));
   if (!lock.acquire()) {
@@ -106,57 +119,72 @@ export async function runNight({
 
   const startTime = Date.now();
   const store = new RunStore({ runsDir, runId });
-  try {
-    let state = store.loadCheckpoint();
-    const resumed = Boolean(state && !state.finishedAt);
-    if (!state || state.finishedAt) {
-      let queue = [];
-      if (queueOverride) {
-        queue = queueOverride.map(i => ({ ...i }));
-      } else if (sonarProject) {
-        try {
-          queue = await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: sonarProject, fetchImpl });
-        } catch {
-          queue = scoutLocal(targetDir);
-        }
-      } else {
-        try {
-          queue = (env.SONAR_TOKEN && env.SONAR_ORG && env.SONAR_PROJECT)
-            ? await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: env.SONAR_PROJECT, fetchImpl })
-            : scoutLocal(targetDir);
-        } catch {
-          queue = scoutLocal(targetDir);
-        }
-      }
-      if (triage) {
-        const applied = applyTriage(queue, triage.rankedKeys, triage.skipKeys);
-        queue = [...applied.queue, ...applied.skipped];
-        state = newState({ runId: store.runId, queue, maxItems,
-          spendCapUsd: Number(env.NIGHT_SPEND_CAP_USD ?? 0), mode: dryRun ? "dry-run" : "live" });
-        const before = await verifier({ queue: state.queue });
-        state.gateBefore = before.gate;
-        store.log("run.start", { mode: state.mode, gate: state.gateBefore, queue: state.queue.length,
-          source: state.queue[0]?.source ?? "none" });
-        store.log("triage", { mode: triage.mode ?? "unknown", order: applied.queue.map(i => i.issueKey), skipped: applied.skipped.map(i => ({ issue: i.issueKey, reason: i.reason })) });
-        store.saveCheckpoint(state);
-      } else {
-        state = newState({ runId: store.runId, queue, maxItems,
-          spendCapUsd: Number(env.NIGHT_SPEND_CAP_USD ?? 0), mode: dryRun ? "dry-run" : "live" });
-        const before = await verifier({ queue: state.queue });
-        state.gateBefore = before.gate;
-        store.log("run.start", { mode: state.mode, gate: state.gateBefore, queue: state.queue.length,
-          source: state.queue[0]?.source ?? "none" });
-        store.saveCheckpoint(state);
+
+  const effectiveDailyTokenCap = Number(env.NIGHT_DAILY_TOKEN_CAP ?? dailyTokenCap ?? 2000000);
+  const effectiveMeasuredTokensPerFix = Number(env.NIGHT_MEASURED_TOKENS_PER_FIX ?? measuredTokensPerFix ?? 60000);
+  let effectivePaceMs = paceMs;
+  let computedSlots = 0;
+  let computedBudgetSlots = 0;
+  let state = store.loadCheckpoint();
+  const resumed = Boolean(state && !state.finishedAt);
+  if (!state || state.finishedAt) {
+    let queue = [];
+    if (queueOverride) {
+      queue = queueOverride.map(i => ({ ...i }));
+    } else if (sonarProject) {
+      try {
+        queue = await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: sonarProject, fetchImpl });
+      } catch {
+        queue = scoutLocal(targetDir);
       }
     } else {
-      store.log("run.resume", { fromCheckpoint: state.currentIssueKey,
-        done: counts(state.queue) });
+      try {
+        queue = (env.SONAR_TOKEN && env.SONAR_ORG && env.SONAR_PROJECT)
+          ? await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: env.SONAR_PROJECT, fetchImpl })
+          : scoutLocal(targetDir);
+      } catch {
+        queue = scoutLocal(targetDir);
+      }
     }
-    const heartbeat = setInterval(() =>
-      store.log("heartbeat", { current: state.currentIssueKey }), heartbeatMs);
-    heartbeat.unref?.();
+    if (triage) {
+      const applied = applyTriage(queue, triage.rankedKeys, triage.skipKeys);
+      queue = [...applied.queue, ...applied.skipped];
+      state = newState({ runId: store.runId, queue, maxItems,
+        spendCapUsd: Number(env.NIGHT_SPEND_CAP_USD ?? 0), mode: dryRun ? "dry-run" : "live" });
+      const before = await verifier({ queue: state.queue });
+      state.gateBefore = before.gate;
+      store.log("run.start", { mode: state.mode, gate: state.gateBefore, queue: state.queue.length,
+        source: state.queue[0]?.source ?? "none" });
+      store.log("triage", { mode: triage.mode ?? "unknown", order: applied.queue.map(i => i.issueKey), skipped: applied.skipped.map(i => ({ issue: i.issueKey, reason: i.reason })) });
+      store.saveCheckpoint(state);
+    } else {
+      state = newState({ runId: store.runId, queue, maxItems,
+        spendCapUsd: Number(env.NIGHT_SPEND_CAP_USD ?? 0), mode: dryRun ? "dry-run" : "live" });
+      const before = await verifier({ queue: state.queue });
+      state.gateBefore = before.gate;
+      store.log("run.start", { mode: state.mode, gate: state.gateBefore, queue: state.queue.length,
+        source: state.queue[0]?.source ?? "none" });
+      store.saveCheckpoint(state);
+    }
+  } else {
+    store.log("run.resume", { fromCheckpoint: state.currentIssueKey,
+      done: counts(state.queue) });
+  }
+  if (!dryRun && durationMs > 0) {
+    const pRes = computePace({ measuredTokensPerFix: effectiveMeasuredTokensPerFix, dailyTokenCap: effectiveDailyTokenCap, durationMs, paceMs });
+    effectivePaceMs = pRes.paceMs;
+    computedSlots = pRes.slots;
+    computedBudgetSlots = pRes.budgetSlots;
+    store.log("budget.guard", { dailyTokenCap: effectiveDailyTokenCap, measuredTokensPerFix: effectiveMeasuredTokensPerFix, budgetSlots: computedBudgetSlots, slots: computedSlots, paceMs: effectivePaceMs });
+  }
+  const heartbeat = setInterval(() =>
+    store.log("heartbeat", { current: state.currentIssueKey }), heartbeatMs);
+  heartbeat.unref?.();
 
-    try {
+  let consecutiveFailures = 0;
+  const familyFailures = new Map();
+
+  try {
       while (true) {
         for (const item of state.queue) {
           if (DONE.includes(item.status)) continue; // resume: never redo finished
@@ -167,7 +195,18 @@ export async function runNight({
             store.saveCheckpoint(state);
             if (onIssue) await onIssue(item, state); // test hook: simulate kill here
 
-            const estimate = estimateTokens(buildPrompt(item)) + 1024;
+            if (!dryRun && state.inputTokensTotal >= 0.8 * effectiveDailyTokenCap) {
+              store.log("budget.cap_reached", { inputTokensTotal: state.inputTokensTotal, cap: 0.8 * effectiveDailyTokenCap });
+              for (const qItem of state.queue) {
+                if (qItem.status === "queued" || qItem.status === "fixing") {
+                  qItem.status = "needs-human";
+                  qItem.reason = "daily token budget guard (80% cap) — deferred";
+                }
+              }
+              break;
+            }
+
+            const estimate = Math.max(estimateTokens(buildPrompt(item)) + 1024, dryRun ? 0 : 40000);
             const w = tokenLimiter.waitMs(estimate);
             if (w > 0) {
               store.log('quota_wait', { issue: item.issueKey, waitMs: w, usage: tokenLimiter.usageInWindow(), effectiveLimit: tokenLimiter.effectiveLimit });
@@ -177,7 +216,6 @@ export async function runNight({
             let fix;
             if (dryRun) {
               fix = await fixer(item, { dryRun, cwd: targetDir });
-              if (!dryRun) state.modelRequests += 1;
               store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
                 dryRun: fix.dryRun, findings: fix.findings ?? null,
                 detail: fix.detail ? fix.detail.slice(-300) : null });
@@ -185,15 +223,6 @@ export async function runNight({
               const actual = fix.usage?.totalTokens ?? fix.tokens ?? null;
               if (actual != null && actual > estimate) {
                 tokenLimiter.record(actual - estimate);
-              }
-
-              if (fix.retryLater) {
-                const attemptNum = item.attempts;
-                const backoffSec = Math.min(900, 60 * Math.pow(2, Math.max(0, attemptNum - 1)));
-                const jitter = randomInt(0, 10000) / 1000;
-                const sleepMs = (backoffSec + jitter) * 1000;
-                store.log("quota.backoff", { issue: item.issueKey, attempt: attemptNum, backoffSec });
-                await sleepImpl(paceMs ? Math.max(paceMs, sleepMs) : sleepMs);
               }
 
               item.status = "skipped";
@@ -229,22 +258,12 @@ export async function runNight({
 
             fix = await fixer(item, { dryRun: false, cwd: targetDir });
             state.modelRequests += 1;
-            store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
-              dryRun: fix.dryRun, findings: fix.findings ?? null, usage: fix.usage ?? null, tokens: fix.tokens ?? null,
-              detail: fix.detail ? fix.detail.slice(-300) : null });
+            state.inputTokensTotal = (state.inputTokensTotal ?? 0) + (fix.usage?.inputTokens ?? 0);
+            store.log('tirion.done', {issue:item.issueKey, exit:fix.exitCode, dryRun:fix.dryRun, findings:fix.findings??null, usage:fix.usage??null, copiedBack:fix.copiedBack??null, detail:fix.detail?fix.detail.slice(-300):null});
 
             const actualLive = fix.usage?.totalTokens ?? fix.tokens ?? null;
             if (actualLive != null && actualLive > estimate) {
               tokenLimiter.record(actualLive - estimate);
-            }
-
-            if (fix.retryLater) {
-              const attemptNum = item.attempts;
-              const backoffSec = Math.min(900, 60 * Math.pow(2, Math.max(0, attemptNum - 1)));
-              const jitter = randomInt(0, 10000) / 1000;
-              const sleepMs = (backoffSec + jitter) * 1000;
-              store.log("quota.backoff", { issue: item.issueKey, attempt: attemptNum, backoffSec });
-              await sleepImpl(paceMs ? Math.max(paceMs, sleepMs) : sleepMs);
             }
 
             if (!dryRun && targetDir) {
@@ -345,7 +364,25 @@ export async function runNight({
               }
             }
 
-            if (!fix.ok) {
+            let salvaged = false;
+            if (!fix.ok && fix.retryLater && changedFiles.length > 0) {
+              salvaged = true;
+              store.log("quota.applied_despite_exit75", { issue: item.issueKey });
+            }
+
+            if (salvaged) {
+              item.attempts = Math.max(0, item.attempts - 1);
+            }
+
+            if (!fix.ok && !salvaged) {
+              if (fix.retryLater) {
+                const attemptNum = item.attempts;
+                const backoffSec = Math.min(900, 60 * Math.pow(2, Math.max(0, attemptNum - 1)));
+                const jitter = randomInt(0, 10000) / 1000;
+                const sleepMs = (backoffSec + jitter) * 1000;
+                store.log("quota.backoff", { issue: item.issueKey, attempt: attemptNum, backoffSec });
+                await sleepImpl(effectivePaceMs ? Math.max(effectivePaceMs, sleepMs) : sleepMs);
+              }
               item.reason = fix.retryLater ? "provider error (exit 75), retry later" : `tirion exit ${fix.exitCode}`;
               if (item.attempts >= maxAttempts) item.status = "needs-human";
               restoreSnapshot(targetDir, snapshotFiles);
@@ -410,7 +447,30 @@ export async function runNight({
               }
             }
           }
-          if (!DONE.includes(item.status)) item.status = "needs-human";
+            const ruleSuffix = item.rule ? (item.rule.includes(":") ? item.rule.split(":").pop() : item.rule) : "unknown";
+            if (item.status === "fixed") {
+              familyFailures.set(ruleSuffix, 0);
+            } else if (!dryRun && item.status === "needs-human") {
+              const fails = (familyFailures.get(ruleSuffix) || 0) + 1;
+              familyFailures.set(ruleSuffix, fails);
+              consecutiveFailures++;
+              if (fails >= 2) {
+                store.log("family.deferred", { rule: ruleSuffix, count: fails });
+                // Move all remaining queued items of that family to end of queue
+                const queueArr = state.queue;
+                const famItems = queueArr.filter(q => !DONE.includes(q.status) && q.rule && (q.rule === ruleSuffix || q.rule.endsWith(":" + ruleSuffix)));
+                const otherItems = queueArr.filter(q => DONE.includes(q.status) || !(q.rule && (q.rule === ruleSuffix || q.rule.endsWith(":" + ruleSuffix))));
+                state.queue = [...otherItems, ...famItems];
+                familyFailures.set(ruleSuffix, 0);
+              }
+              if (!dryRun && consecutiveFailures >= 3) {
+                const cooldown = effectivePaceMs || 300000;
+                store.log("circuit_open", { consecutiveFailures, cooldownMs: cooldown });
+                await sleepImpl(cooldown);
+                consecutiveFailures = 0;
+                store.log("circuit_closed", {});
+              }
+            }
           if (item.status === 'needs-human' && githubClient && !item.needsHumanIssueFiled) {
             try {
               const res = await fileNeedsHuman(githubClient, item, { rule: item.rule, attempts: item.attempts, reason: item.reason });
@@ -424,14 +484,14 @@ export async function runNight({
             { issue: item.issueKey, status: item.status, reason: item.reason ?? null, attempts: item.attempts });
           state.currentIssueKey = null;
           store.saveCheckpoint(state);
-          if (paceMs) await sleepImpl(paceMs);
+          if (effectivePaceMs) await sleepImpl(effectivePaceMs);
         }
 
         const elapsed = Date.now() - startTime;
         const allDone = state.queue.every(i => DONE.includes(i.status));
         if (durationMs > 0 && elapsed < durationMs && allDone) {
           store.log("daemon.idle", { elapsed, durationMs });
-          await sleepImpl(paceMs > 0 ? paceMs : 30000);
+          await sleepImpl(effectivePaceMs > 0 ? effectivePaceMs : 30000);
           try {
             const newQ = await scoutSonar({ token: env.SONAR_TOKEN, org: env.SONAR_ORG, project: env.SONAR_PROJECT, fetchImpl });
             // append new unqueued issues
@@ -455,8 +515,6 @@ export async function runNight({
       return { state, store, resumed };
     } finally {
       clearInterval(heartbeat);
+      lock.release();
     }
-  } finally {
-    lock.release();
   }
-}
