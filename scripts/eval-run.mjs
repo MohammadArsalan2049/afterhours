@@ -2,7 +2,7 @@
 // Post-run offline eval (no model spend): per-family outcomes from log+checkpoint.
 // Usage: node scripts/eval-run.mjs official-20dec
 import { readFileSync, existsSync } from "node:fs";
-const runId = process.argv[2] ?? "official-20dec";
+const runId = (process.argv[2] ?? "official-20dec").replace(/[^A-Za-z0-9-]/g, "");
 const cp = JSON.parse(readFileSync(`runs/${runId}.checkpoint.json`, "utf8"));
 const log = existsSync(`runs/${runId}.jsonl`)
   ? readFileSync(`runs/${runId}.jsonl`, "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
