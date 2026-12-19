@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, mkdirSync } from "node:fs";
+import { join, dirname } from "node:path";
 import { homedir } from "node:os";
 import { scrubSecrets } from "../core/scrub.js";
 
@@ -23,6 +23,7 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
   const prompt = buildPrompt(issue);
   const binPath = join(homedir(), ".local", "bin", "tirion");
   const resultPath = !resultFile || resultFile.startsWith("/") ? resultFile : join(cwd, resultFile);
+  mkdirSync(dirname(resultPath), { recursive: true });
 
   const argv = [
     "--build-provider-profile", "google",
@@ -31,9 +32,8 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
     "--prompt", prompt,
     "--prompt-permission-mode", "auto-approve-ask",
     "--format", "result-json",
-    "--result-file", resultFile,
-    ...(dryRun ? ["--dry-run"] : []),
-    "--result-file", resultPath
+    "--result-file", resultPath,
+    ...(dryRun ? ["--dry-run"] : [])
   ];
 
   if (dryRun) {

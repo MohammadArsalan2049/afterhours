@@ -179,7 +179,8 @@ export async function runNight({
               fix = await fixer(item, { dryRun, cwd: targetDir });
               if (!dryRun) state.modelRequests += 1;
               store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
-                dryRun: fix.dryRun, findings: fix.findings ?? null });
+                dryRun: fix.dryRun, findings: fix.findings ?? null,
+                detail: fix.detail ? fix.detail.slice(-300) : null });
 
               const actual = fix.usage?.totalTokens ?? fix.tokens ?? null;
               if (actual != null && actual > estimate) {
@@ -229,7 +230,8 @@ export async function runNight({
             fix = await fixer(item, { dryRun: false, cwd: targetDir });
             state.modelRequests += 1;
             store.log("tirion.done", { issue: item.issueKey, exit: fix.exitCode,
-              dryRun: fix.dryRun, findings: fix.findings ?? null, usage: fix.usage ?? null, tokens: fix.tokens ?? null });
+              dryRun: fix.dryRun, findings: fix.findings ?? null, usage: fix.usage ?? null, tokens: fix.tokens ?? null,
+              detail: fix.detail ? fix.detail.slice(-300) : null });
 
             const actualLive = fix.usage?.totalTokens ?? fix.tokens ?? null;
             if (actualLive != null && actualLive > estimate) {
