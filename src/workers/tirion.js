@@ -22,6 +22,7 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
     timeoutMs = 8 * 60_100, cwd = process.cwd(), spawnImpl = spawn } = {}) {
   const prompt = buildPrompt(issue);
   const binPath = join(homedir(), ".local", "bin", "tirion");
+  const resultPath = !resultFile || resultFile.startsWith("/") ? resultFile : join(cwd, resultFile);
 
   const argv = [
     "--build-provider-profile", "google",
@@ -31,7 +32,8 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
     "--prompt-permission-mode", "auto-approve-ask",
     "--format", "result-json",
     "--result-file", resultFile,
-    ...(dryRun ? ["--dry-run"] : [])
+    ...(dryRun ? ["--dry-run"] : []),
+    "--result-file", resultPath
   ];
 
   if (dryRun) {
@@ -85,8 +87,8 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       clearTimeout(timer);
       const exitCode = code ?? 0;
       let result = null;
-      if (existsSync(resultFile)) {
-        try { result = JSON.parse(readFileSync(resultFile, "utf8")); } catch {}
+      if (existsSync(resultPath)) {
+        try { result = JSON.parse(readFileSync(resultPath, "utf8")); } catch {}
       }
       const combined = stdoutData + "\n" + stderrData + (result ? JSON.stringify(result) : "");
       const isRateLimit = /429|quota|rate-limit/i.test(combined);

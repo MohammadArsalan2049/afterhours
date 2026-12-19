@@ -1,4 +1,7 @@
-import { execFile } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { homedir } from "node:os";
+import { scrubSecrets } from "./scrub.js";
 
 export function parseConnectorOutput(stdout) {
   try {
@@ -77,48 +80,154 @@ export function parseConnectorOutput(stdout) {
   return { raw: stdout };
 }
 
-export function createGithubClient({ owner, repo, execImpl = execFile } = {}) {
-  const run = (toolName, argsObj) => {
-    const fullArgs = [
-      "call-tool",
-      "--name", toolName,
-      "--arguments-json", JSON.stringify({ owner, repo, ...argsObj })
-    ];
-    return new Promise((resolve, reject) => {
-      execImpl("/opt/hatch/bin/github", fullArgs, (err, stdout, stderr) => {
-        if (err) {
-          const msg = String(stderr || stdout || err.message || "Unknown error").trim();
-          return reject(new Error(`GitHub connector error: ${msg}`));
-        }
-        const parsed = parseConnectorOutput(stdout);
-        resolve(parsed);
-      });
-    });
+export function createGithubClient({ owner, repo, token, tokenFile, fetchImpl = fetch, apiBase = "https://api.github.com" } = {}) {
+  const resolveToken = () => {
+    if (token) return token;
+    if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
+    const defaultTokenFile = tokenFile || join(homedir(), ".afterhours", "github-token");
+    if (existsSync(defaultTokenFile)) {
+      try {
+        const t = readFileSync(defaultTokenFile, "utf8").trim();
+        if (t) return t;
+      } catch {}
+    }
+    return null;
+  };
+
+  const request = async (method, path, body) => {
+    const t = resolveToken();
+    const url = `${apiBase.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
+    const headers = {
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "afterhours-janitor"
+    };
+    if (t) {
+      headers["Authorization"] = `Bearer ${t}`;
+    }
+    const opts = {
+      method,
+      headers,
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+    };
+    let res;
+    try {
+      res = await fetchImpl(url, opts);
+    } catch (err) {
+      const msg = scrubSecrets(err.message || "Network error");
+      throw new Error(`GitHub API error (${method} ${path}): ${msg}`);
+    }
+
+    if (!res.ok) {
+      let errText = "";
+      try {
+        errText = await res.text();
+      } catch {}
+      const scrubbedErr = scrubSecrets(errText);
+      const scrubbedUrl = scrubSecrets(url);
+      throw new Error(`GitHub API error ${res.status} on ${method} ${scrubbedUrl}: ${scrubbedErr}`);
+    }
+
+    if (res.status === 204) return null;
+    const contentType = res.headers.get("content-type") || "";
+    if (contentType.includes("json")) {
+      return await res.json();
+    }
+    return await res.text();
   };
 
   return {
-    async createBranch(branch, from_branch = "main") {
-      return run("create_branch", { branch, from_branch });
+    async getRepo() {
+      return request("GET", `repos/${owner}/${repo}`);
+    },
+    async createBranch(branch, from = "main") {
+      let sha;
+      try {
+        const refData = await request("GET", `repos/${owner}/${repo}/git/ref/heads/${from}`);
+        sha = refData?.object?.sha;
+      } catch (err) {
+        const refData = await request("GET", `repos/${owner}/${repo}/git/ref/heads/main`);
+        sha = refData?.object?.sha;
+      }
+      try {
+        const res = await request("POST", `repos/${owner}/${repo}/git/refs`, {
+          ref: `refs/heads/${branch}`,
+          sha
+        });
+        return res;
+      } catch (err) {
+        const msg = String(err.message || "");
+        if (msg.includes("422") || msg.includes("already exists")) {
+          return { ref: `refs/heads/${branch}`, object: { sha } };
+        }
+        throw err;
+      }
     },
     async pushFiles(branch, files, message = "Automated fix update") {
-      return run("push_files", { branch, files, message });
+      const refData = await request("GET", `repos/${owner}/${repo}/git/ref/heads/${branch}`);
+      const commitSha = refData?.object?.sha;
+
+      const commitData = await request("GET", `repos/${owner}/${repo}/git/commits/${commitSha}`);
+      const baseTreeSha = commitData?.tree?.sha;
+
+      const treeItems = [];
+      for (const file of files) {
+        const blobRes = await request("POST", `repos/${owner}/${repo}/git/blobs`, {
+          content: file.content,
+          encoding: "utf-8"
+        });
+        treeItems.push({
+          path: file.path,
+          mode: "100644",
+          type: "blob",
+          sha: blobRes.sha
+        });
+      }
+
+      const treeRes = await request("POST", `repos/${owner}/${repo}/git/trees`, {
+        base_tree: baseTreeSha,
+        tree: treeItems
+      });
+
+      const newCommitRes = await request("POST", `repos/${owner}/${repo}/git/commits`, {
+        message,
+        tree: treeRes.sha,
+        parents: [commitSha]
+      });
+      const newCommitSha = newCommitRes.sha;
+
+      await request("PATCH", `repos/${owner}/${repo}/git/refs/heads/${branch}`, {
+        sha: newCommitSha
+      });
+
+      return { sha: newCommitSha };
     },
     async createPullRequest({ title, head, base = "main", body = "" }) {
-      return run("create_pull_request", { title, head, base, body });
+      return request("POST", `repos/${owner}/${repo}/pulls`, {
+        title,
+        head,
+        base,
+        body
+      });
     },
-    async mergePullRequest(pullNumber, { title = "", message = "" } = {}) {
-      const args = { pullNumber: Number(pullNumber), merge_method: "squash" };
-      if (title) args.commit_title = title;
-      if (message) args.commit_message = message;
-      return run("merge_pull_request", args);
+    async mergePullRequest(n, { title, message } = {}) {
+      const payload = { merge_method: "squash" };
+      if (title) payload.commit_title = title;
+      if (message) payload.commit_message = message;
+      return request("PUT", `repos/${owner}/${repo}/pulls/${n}/merge`, payload);
     },
-    async closePullRequest(pullNumber, message = "Closing PR") {
-      return run("update_pull_request", { pullNumber: Number(pullNumber), state: "closed" });
+    async closePullRequest(n) {
+      return request("PATCH", `repos/${owner}/${repo}/pulls/${n}`, {
+        state: "closed"
+      });
     },
     async createIssue({ title, body, labels }) {
-      const args = { title, body };
-      if (labels) args.labels = labels;
-      return run("issue_write", args);
+      const payload = { title, body };
+      if (labels) payload.labels = labels;
+      return request("POST", `repos/${owner}/${repo}/issues`, payload);
+    },
+    getPullRequestUrl(n) {
+      return `https://github.com/${owner}/${repo}/pull/${n}`;
     }
   };
 }

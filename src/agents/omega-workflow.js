@@ -47,7 +47,7 @@ export function buildOmegaWorkflow(opts = {}) {
       }));
       const prompt = `Rank and triage the following issues. Return JSON only in format {"ranked":["issueKey1","issueKey2",...],"skip":[{"issueKey":"...","reason":"..."}]}:\n${JSON.stringify(compactIssues, null, 2)}`;
       try {
-        const res = await runTirion({ rule: "triage", component: "workflow", message: prompt }, { dryRun: false, ...opts });
+        const res = await runTirion({ rawPrompt: prompt, rule: "triage", component: "workflow", message: prompt }, { dryRun: false, cwd: opts.targetDir ?? process.cwd(), ...opts });
         const text = res.detail ?? '';
         const start = text.indexOf('{');
         const end = text.lastIndexOf('}');
