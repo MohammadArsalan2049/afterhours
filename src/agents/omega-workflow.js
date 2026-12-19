@@ -49,9 +49,10 @@ export function buildOmegaWorkflow(opts = {}) {
       try {
         const res = await runTirion({ rule: "triage", component: "workflow", message: prompt }, { dryRun: false, ...opts });
         const text = res.detail ?? '';
-        const match = text.match(/\{[^]*\}/);
-        if (match) {
-          const parsed = JSON.parse(match[0]);
+        const start = text.indexOf('{');
+        const end = text.lastIndexOf('}');
+        if (start !== -1 && end !== -1 && end > start) {
+          const parsed = JSON.parse(text.substring(start, end + 1));
           shared.triage = {
             mode: 'live',
             rankedKeys: parsed.ranked ?? [],
