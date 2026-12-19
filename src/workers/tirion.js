@@ -211,17 +211,62 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       };
 
       const usage = extractUsage(result) || extractUsage({ stdoutData, stderrData }) || (() => {
-        const inMatch = combined.match(/(\d+) input and (\d+) output tokens/i);
-        const outMatch = combined.match(/(\d+) input and (\d+) output tokens/i);
-        const totMatch = null;
-        const singleInMatch = combined.match(/(\d+) input tokens/i);
-        const singleOutMatch = combined.match(/(\d+) output tokens/i);
-        if (inMatch || outMatch || totMatch || singleInMatch || singleOutMatch) {
-          const inputTokens = singleInMatch ? Number(singleInMatch[1]) : (inMatch ? Number(inMatch[1]) : null);
-          const outputTokens = singleOutMatch ? Number(singleOutMatch[1]) : ((inMatch && inMatch[2]) ? Number(inMatch[2]) : (outMatch ? Number(outMatch[1]) : null));
+        // Remove regex parsing per Sonar S8786 / requirement
+        const parseTokens = (text, phrase) => {
+          const idx = text.indexOf(phrase);
+          if (idx === -1) return null;
+          // find preceding digit run
+          let sub = text.slice(0, idx);
+          // strip commas from digit runs
+          sub = sub.replace(/,/g, "");
+          const match = sub.match(/(\d+)\s*$/);
+          return match ? Number(match[1]) : null;
+        };
+        // Let's parse 'N input and M output tokens' or 'N input tokens' / 'N output tokens' via split/indexOf
+        let inputTokens = null;
+        let outputTokens = null;
+
+        const phraseInAndOut = " input and ";
+        const idxIO = combined.indexOf(phraseInAndOut);
+        if (idxIO !== -1) {
+          let leftSub = combined.slice(0, idxIO).replace(/,/g, "");
+          const mIn = leftSub.match(/(\d+)\s*$/);
+          if (mIn) inputTokens = Number(mIn[1]);
+
+          let rightSub = combined.slice(idxIO + phraseInAndOut.length).replace(/,/g, "");
+          const phraseOut = " output tokens";
+          const idxOut = rightSub.indexOf(phraseOut);
+          if (idxOut !== -1) {
+            let outNumSub = rightSub.slice(0, idxOut).replace(/,/g, "");
+            const mOut = outNumSub.match(/(\d+)\s*$/);
+            if (mOut) outputTokens = Number(mOut[1]);
+          }
+        }
+
+        if (inputTokens == null) {
+          const phrase = " input tokens";
+          const idx = combined.indexOf(phrase);
+          if (idx !== -1) {
+            let sub = combined.slice(0, idx).replace(/,/g, "");
+            const m = sub.match(/(\d+)\s*$/);
+            if (m) inputTokens = Number(m[1]);
+          }
+        }
+
+        if (outputTokens == null) {
+          const phrase = " output tokens";
+          const idx = combined.indexOf(phrase);
+          if (idx !== -1) {
+            let sub = combined.slice(0, idx).replace(/,/g, "");
+            const m = sub.match(/(\d+)\s*$/);
+            if (m) outputTokens = Number(m[1]);
+          }
+        }
+
+        if (inputTokens != null || outputTokens != null) {
           const totalTokens = (inputTokens != null && outputTokens != null)
             ? (inputTokens + outputTokens)
-            : (totMatch ? Number(totMatch[1]) : (inputTokens != null ? inputTokens : null));
+            : (inputTokens != null ? inputTokens : outputTokens);
           return {
             ...(inputTokens != null ? { inputTokens } : {}),
             ...(outputTokens != null ? { outputTokens } : {}),
