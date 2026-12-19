@@ -1,7 +1,7 @@
 # Demo evidence pack — fallback (recordable tonight, no fake footage)
 
 Use if official run fails; label shakedown/calibration footage as such.
-Script: `docs/demo-script.md` (2:40). All artefacts real, traceable.
+Recordable cut: `docs/demo-fallback-cut.md` + captions `docs/demo-fallback-captions.srt`; script: `docs/demo-script.md` (2:40). All artefacts real, traceable.
 
 ## Shots in order
 1. Disclosure caption (first 20s): seeded legacy target, Sonar issues real.
@@ -18,7 +18,7 @@ Script: `docs/demo-script.md` (2:40). All artefacts real, traceable.
    rehearsal PR #2 + issue #3.
 5. Kill/resume: `runs/killresume-19dec.jsonl` + morning report,
    labelled rehearsal.
-6. Sonar count drop from API: 32 → 31 → 27 → 26 → 25
+6. Sonar count drop from API: 32 → 31 → 27 → 26 → 25 → 22 (mock shakedown PR #18/#19/#20)
    (`docs/sonar-proof.md`, timestamps + revisions).
 7. Hash-chained logs: `runs/shakedown-19dec-b.jsonl`,
    `runs/calibration-hard-19dec-b.jsonl`; verify command in README.

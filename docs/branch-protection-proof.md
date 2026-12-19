@@ -1,6 +1,9 @@
 # Branch protection proof — afterhours-target + afterhours (19 Dec 2026)
 
-Read-only GitHub REST API check, pulled 2026-12-19 ~18:19 IST.
+Read-only GitHub REST API check, pulled 2026-12-19 ~18:19 IST;
+**re-verified 19 Dec ~18:55 IST: target `protected: true` head
+`45d2992c9885`, afterhours `protected: false` head `e05730d651bf`;
+Sonar same pull: afterhours gate OK / 0 open, target ERROR / 22 open.**
 No settings were changed. Screenshot-ready summary first, raw API
 evidence and the one honest limitation below it.
 
@@ -14,7 +17,7 @@ evidence and the one honest limitation below it.
 | Rulesets (`GET …/rulesets`) | `[]` — none | `[]` — none |
 | Rules applying to `main` (`GET …/rules/branches/main`) | `[]` — no ruleset rules | `[]` |
 | Detailed rule fields via API | ⚠️ 403 — see limitation below | ⚠️ 403 — see limitation below |
-| `main` head at check time | `71d85d46335e` (PR #15 merge) | `eb37e1b09f6a` |
+| `main` head at check time | `45d2992c9885` (re-verified) | `e05730d651bf` |
 
 **What this proves:** `afterhours-target` `main` — the repo the
 overnight janitor merges into — **is branch-protected**, via a classic
@@ -83,3 +86,13 @@ to `afterhours` `main` if the janitor's own repo should be equally
 protected — currently `protected: false`, verified above. Any change
 must happen **before** the official unattended window starts, never
 mid-run.
+
+## Screenshot shot spec (for demo/judges, owner, 1 minute)
+
+Open the rule page, zoom 125%, capture one frame showing ALL of:
+branch pattern `main` · "Require a pull request before merging" ✓ ·
+"Require status checks" ✓ with `SonarCloud Code Analysis` listed ·
+"Do not allow bypassing the above settings" ✓. Crop out any
+notification/account chrome. Save as `docs/branch-protection.png`
+and link it from README Submission evidence. Do this **before**
+18:30 IST 20 Dec freeze; never adjust protection mid-run.

@@ -15,6 +15,27 @@ Per architecture review on 19 Dec, the PR Babysitter and Flaky Test Hunter
 modules are **skipped** — core polish first. PR-gate polling already covers
 the useful part of babysitting.
 
+> **Omega is the runtime, visibly:** Omega's `defineWorkflow` graph
+> (Scout → Triage → Janitor → Reporter) orchestrates the live run;
+> Scout reads SonarQube itself, Triage's ranking **changes the queue
+> order the Janitor actually processes** (see
+> `reports/triage-mock-shakedown-19dec.md` and
+> `runs/mock-shakedown-19dec.omega-trace.json`), and checkpoints resume
+> the workflow after a kill. Honest limit: Future AGI Observe hosted
+> tracing was **not enabled** (no Future AGI account/keys), so no
+> hosted dashboard traces are claimed — local trace + hash-chained log
+> are the evidence. See `docs/omega-visibility-and-quota.md`.
+
+> **Sonar trend (target, API-pulled): 32 → 31 → 27 → 26 → 25 → 22 open**
+> (baseline → PR test → shakedown → supervised fix → hard calibration →
+> mock shakedown). Target gate red is expected until the queue clears;
+> this repo's gate is green, 0 open. Proof: `docs/sonar-proof.md`.
+>
+> **Rehearsal vs official:** shakedown, calibration and mock shakedown
+> are **rehearsals** — evidence of capability, never presented as the
+> official ≥6 h unattended run (planned 20 Dec 19:00 IST, log kept
+> distinct).
+
 ## How it works
 
 Omega `defineWorkflow`: input → **Scout** (reads SonarQube public API itself)
@@ -122,8 +143,8 @@ git author field.
 
 - **Target repo done:** `afterhours-target` is its own repo + SonarQube
   project (`MohammadArsalan2049_afterhours-target`), gate **red (ERROR)**,
-  **32 open issues** (all vulnerabilities: 22 CRITICAL, 4 MAJOR, 6 MINOR),
-  684 NCLOC. Baseline pulled from the public API:
+  **32 open at baseline, 22 open after rehearsals** (see trend above).
+  Baseline pulled from the public API:
   `docs/sonar-proof.md` + `reports/sonar-baseline-19dec.json`.
 - **This repo:** SonarQube project `MohammadArsalan2049_afterhours`,
   automatic analysis, **quality gate PASSED, 0 open issues**, 1128 NCLOC
@@ -133,12 +154,14 @@ git author field.
   first, confirm Sonar actually analyses PRs under automatic analysis and
   that the gate evaluates the fixed file; official ≥6h run is **NO-GO
   until a clean shakedown with ≥3 merged fixes**.
-- Tests: 31/31 core+hardening+second-review; seeded target 72/72;
+- Tests: 42/42 core+hardening+second-review+reporter; seeded target 72/72;
   behaviour tests in `afterhours-target/test/app.test.js`.
 - Dry-run + kill/resume rehearsals done with real logs in `runs/`
   (labelled rehearsals, never presented as the official run).
-- **No live run yet:** no shakedown, no official unattended run, no live
-  PR merged by the janitor at the time of writing. No faked logs, ever.
+- **Mock shakedown (rehearsal):** Omega live, 3/3 merged (PR #18/#19/#20,
+  all S4036), 161,426 input tokens (~53.8k/merged), exit-75 salvage
+  proven live, target 25 → 22 open. **Official ≥6 h run not yet done.**
+  No faked logs, ever.
 - **Expected outcome, honestly:** fix **15–20 of the 32** target issues in
   the official run; the rest park as **needs-human** with reasons in the
   morning report. That is a forecast, not a promise — the morning report
@@ -194,7 +217,7 @@ weakening anything. From the Sonar analysis history: the gate went
 # Tirion protected store (tirion auth set google)
 npm install
 npm run doctor        # node/git/tirion/omega/sonar/key/queue check
-npm test              # 41 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
+npm test              # 42 tests incl. kill/resume, diff guard, PR gate, triage, scrub canary
 npm run scout         # ranked fixture queue (labelled)
 npm run night         # dry-run night (checkpoint + runs/*.jsonl)
 npm run night:omega   # same inside Omega workflow (scout→triage→janitor→report)
@@ -220,7 +243,9 @@ times. Checkpoint: `runs/<id>.checkpoint.json`. Morning report:
 - Authorship audit: `docs/authorship-audit.md` · Branch protection:
   `docs/branch-protection.md` · Demo script: `docs/demo-script.md`
 - Run logs: `runs/` · Morning reports: `reports/`
-- Demo video (≤3 min): script ready, pending recording of real runs
+- Demo video (≤3 min): fallback cut script + captions ready
+  (`docs/demo-fallback-cut.md`, `docs/demo-fallback-captions.srt`),
+  pending recording; official footage swaps in after the run
 
 ## Licence
 

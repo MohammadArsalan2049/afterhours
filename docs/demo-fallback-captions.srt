@@ -1,0 +1,34 @@
+1
+00:00:00,000 --> 00:00:20,000
+Disclosure: seeded legacy target — Sonar issues are real.
+AfterHours works the Sonar queue overnight, unsupervised.
+
+2
+00:00:20,000 --> 00:00:55,000
+REHEARSAL · Omega Scout reads SonarQube; Triage reorders the queue.
+Local Omega trace shown — no hosted dashboard claimed.
+
+3
+00:00:55,000 --> 00:01:30,000
+Tirion writes every fix. Diff guard + tests + Sonar PR gate.
+Hard S5852 fix: 34,660 tokens. Merge only on green.
+
+4
+00:01:30,000 --> 00:01:50,000
+Red gate → PR closed, filed needs-human with reasons.
+Failures explained, not hidden.
+
+5
+00:01:50,000 --> 00:02:20,000
+REHEARSAL · kill -9 → resumed from checkpoint, zero redo.
+Hash-chained, timestamped log — verify it yourself.
+
+6
+00:02:20,000 --> 00:02:50,000
+Sonar API count: target 32 → 22 open across rehearsals.
+AfterHours gate green, 0 open. Morning report: cost per family.
+
+7
+00:02:50,000 --> 00:03:00,000
+Tirion builds · Omega runs · Claude reviewed only.
+Boring chore done — work that holds up in the morning.

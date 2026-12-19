@@ -154,3 +154,20 @@ the published/observed numbers are not guaranteed.
 in code (`--max-model-requests 6`, triage 3), so a 24-fix run uses
 ≤147 requests — safely under ~500 RPD. Hard-family S5852 calibration
 measured 34,660 input tokens, 1 attempt, PR #17 merged.
+
+## Observe feasibility verdict (19 Dec evening, no registration done)
+
+**Feasible in <30 min of setup, but blocked on Arsalan:** it needs a
+Future AGI account + keys, which we will not create unasked.
+Exact Arsalan step (~5 min): sign up at Future AGI → **Build → Keys
+→ Add API Key** → share `FI_API_KEY` + `FI_SECRET_KEY` one-time
+(protected store, never chat/README). Then Muse sets env only
+(`FI_API_KEY`, `FI_SECRET_KEY`, `FI_PROJECT_NAME=afterhours`,
+`OMEGA_FI_CAPTURE_CONTENT=false`) — zero code change, verified in
+installed 1.4.2 (`futureagi-tracing.js` reads exactly these vars;
+child-env scrub already strips them from Tirion subprocesses).
+**Risk gate:** enabling it changes the run environment, so it must
+be smoke-tested with a dry Omega run **before** 13:30 IST 20 Dec
+(no Gemini spend) and a trace actually seen in Observe; if either
+fails, ship without it and keep the honest README line. Do NOT
+enable it for the first time inside the official window.
