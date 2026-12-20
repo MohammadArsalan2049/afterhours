@@ -1,0 +1,47 @@
+AfterHours demo voiceover — fallback cut (target 2:40, hard cap 3:00)
+Read calm, ~330 words. Numbers spoken = numbers on screen.
+Captions: docs/demo-fallback-captions.srt · Shots: docs/demo-fallback-cut.md
+
+[0:00–0:20 · title + disclosure card + target Sonar, gate red]
+Every repo has a boring chore nobody does: the Sonar issue queue.
+Ours is a disclosed seeded target — legacy code written with realistic
+flaws, so Sonar genuinely flags real issues. AfterHours works that
+queue overnight, unsupervised.
+
+[0:20–0:55 · REHEARSAL label · triage report + Omega trace]
+Omega runs the crew. Its Scout reads SonarQube itself, Triage ranks
+the queue — and that ranking changes the order the Janitor actually
+processes. No hosted dashboard is claimed; this local Omega trace is
+the evidence.
+
+[0:55–1:30 · PR #17 diff + green check + merge; flash PR #15]
+Every code fix is written by Tirion, headless, one file, one rule.
+A diff guard rejects cheating — no NOSONAR, no gate edits, no test
+deletions. Tests must pass and the Sonar PR gate must be green, or
+nothing merges. A hard regex fix cost about thirty-five thousand
+tokens.
+
+[1:30–1:50 · PR #7 gate ERROR closed + needs-human issue #8]
+When the gate says no, the PR is closed — never merged — and filed
+as needs-human with the reason. Failures are explained, not hidden.
+
+[1:50–2:20 · REHEARSAL label · kill/resume log + verify command]
+Kill it mid-job and restart: it resumes from checkpoint without
+redoing finished work. The log is hash-chained and timestamped —
+verify it yourself, and cross-check GitHub and Sonar times.
+
+[2:20–2:50 · Sonar trend 32 → 22 + morning report + this repo green]
+Sonar's own count: thirty-two down to twenty-two across rehearsals,
+pulled from its API — not our counters. The morning report shows
+per-family outcomes and cost, failures included.
+
+[2:50–3:00 · end card + README AI-tools]
+Tirion built it, Omega ran it, Claude only reviewed. Boring chore
+done — work that holds up in the morning.
+
+--- After the official run: swap shots 6–8 numbers only ---
+Official window: 20 Dec 19:00 IST → 21 Dec 01:30 IST (6.5 h, no touch).
+Replace "thirty-two down to twenty-two across rehearsals" with the
+official Sonar before/after pull, state merges + needs-human counts
+from the official morning report, drop REHEARSAL labels only on
+official footage. Keep disclosure + red-gate + kill/resume shots.

@@ -130,16 +130,20 @@ git author field.
   Google quota; see `docs/omega-visibility-and-quota.md`); max 2
   attempts/issue, ≤6 model requests/fix so ≤~150 requests/run vs
   ~500 RPD free tier; freeze checklist in
-  `docs/pre-run-freeze-checklist.md`. Tests 50/50, target 72/72.
-  No Gemini spend on 20 Dec after 13:30 IST before the run (RPD resets
-  midnight Pacific = 13:30 IST; run shares that day's pool).
+  `docs/pre-run-freeze-checklist.md`. Tests 52/52, target 72/72.
+  RPD resets midnight Pacific = 13:30 IST 20 Dec; exactly one
+  supervised smoke fix right after reset proves the frozen tag live,
+  then no Gemini spend until the 19:00 official start (run shares
+  that day's pool; see `docs/preflight-rollback-smoke-plan.md`).
 - **Omega visibility:** Omega runs locally via `@future-agi/omega-core`
   1.4.2; run history is the local checkpoint, JSONL log,
   `runs/*.omega-trace.json` and morning report. Future AGI Observe
   tracing is supported by the SDK but was not enabled for this run
   (no Future AGI account/keys), so no hosted dashboard traces are
-  claimed. Omega diff-review step was deliberately not added
-  unretested before the official run.
+  claimed. An Omega diff-review step exists behind `--diff-review`
+  but ships **OFF** for the official run: its live end-to-end gate
+  was not met before quota exhaustion (planted tests 6/6 + fail-open
+  pass; see `docs/omega-reviewer-gate.md`).
 
 - **Target repo done:** `afterhours-target` is its own repo + SonarQube
   project (`MohammadArsalan2049_afterhours-target`), gate **red (ERROR)**,
@@ -154,7 +158,7 @@ git author field.
   first, confirm Sonar actually analyses PRs under automatic analysis and
   that the gate evaluates the fixed file; official ≥6h run is **NO-GO
   until a clean shakedown with ≥3 merged fixes**.
-- Tests: 42/42 core+hardening+second-review+reporter; seeded target 72/72;
+- Tests: 52/52 (core, hardening, diff guard/review, triage, scrub, cooldown, RPD guard); seeded target 72/72;
   behaviour tests in `afterhours-target/test/app.test.js`.
 - Dry-run + kill/resume rehearsals done with real logs in `runs/`
   (labelled rehearsals, never presented as the official run).
@@ -162,9 +166,11 @@ git author field.
   all S4036), 161,426 input tokens (~53.8k/merged), exit-75 salvage
   proven live, target 25 → 22 open. **Official ≥6 h run not yet done.**
   No faked logs, ever.
-- **Expected outcome, honestly:** fix **15–20 of the 32** target issues in
-  the official run; the rest park as **needs-human** with reasons in the
-  morning report. That is a forecast, not a promise — the morning report
+- **Expected outcome, honestly:** of the 22 issues left after
+  rehearsals (mostly hard families S5852/S5443/S4790/S1523), expect
+  **8–14 merges** in the official run; the rest park as
+  **needs-human** with rule/attempts/reason/next-step in the morning
+  report. That is a forecast, not a promise — the morning report
   will state the real numbers.
 
 ## Incident: our own gate went red, then green again
@@ -243,9 +249,13 @@ times. Checkpoint: `runs/<id>.checkpoint.json`. Morning report:
 - Authorship audit: `docs/authorship-audit.md` · Branch protection:
   `docs/branch-protection.md` · Demo script: `docs/demo-script.md`
 - Run logs: `runs/` · Morning reports: `reports/`
-- Demo video (≤3 min): fallback cut script + captions ready
-  (`docs/demo-fallback-cut.md`, `docs/demo-fallback-captions.srt`),
-  pending recording; official footage swaps in after the run
+- Demo video (≤3 min): fallback cut script, captions, voiceover and
+  title/disclosure/end cards ready (`docs/demo-fallback-cut.md`,
+  `docs/demo-fallback-captions.srt`, `docs/demo-voiceover.txt`,
+  `docs/demo-assets/`), pending recording; official footage swaps
+  in after the run
+- Feedback form draft (Tirion + Omega): `docs/feedback-form-draft.md`
+- Observe prep (not enabled, no account/keys): `docs/observe-setup-prep.md`
 
 ## Licence
 
