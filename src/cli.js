@@ -7,6 +7,7 @@ import { scoutLocal, scoutSonar } from "./core/scout.js";
 import { createGithubClient } from "./core/github-client.js";
 import { renderReport } from "./core/reporter.js";
 import { RunStore, counts } from "./core/state.js";
+import { runNight } from "./core/janitor.js";
 import { runOmegaNight } from "./agents/omega-workflow.js";
 
 const [cmd = "doctor", ...args] = process.argv.slice(2);
