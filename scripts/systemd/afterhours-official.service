@@ -1,0 +1,34 @@
+[Unit]
+Description=AfterHours official unattended run (WeMakeDevs Night Shift)
+After=network-online.target
+Wants=network-online.target
+# Crash-loop protection: max 5 systemd restarts/hour (supervisor also caps at 20)
+StartLimitIntervalSec=3600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/night-shift
+Environment=HOME=/home/hatch
+Environment=RUN_ID=official-21dec
+Environment=DURATION_MS=23400000
+Environment=PACE_MS=720000
+Environment=NIGHT_RPD_ALREADY_USED=0
+ExecStart=/home/hatch/workspace/night-shift/scripts/supervise-official.sh
+# on-failure only: clean finish (exit 0, checkpoint finishedAt) must NOT restart.
+# SIGKILL/OOM/reap of supervisor itself => systemd (PID 1, outside any
+# agent/session cgroup) relaunches it; supervisor resumes same run-id.
+Restart=on-failure
+RestartSec=45
+KillMode=control-group
+TimeoutStopSec=30
+# Memory containment: Tirion binary ~640MB; cap whole tree, prefer killing
+# other things first. Janitor heartbeats log rssMB + bootId for evidence.
+MemoryHigh=3G
+MemoryMax=4G
+OOMScoreAdjust=-500
+StandardOutput=append:/home/hatch/workspace/night-shift/runs/official-21dec.systemd.out
+StandardError=append:/home/hatch/workspace/night-shift/runs/official-21dec.systemd.out
+
+[Install]
+WantedBy=multi-user.target

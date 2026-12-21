@@ -172,8 +172,18 @@ export async function runNight({
       store.saveCheckpoint(state);
     }
   } else {
-    store.log("run.resume", { fromCheckpoint: state.currentIssueKey,
-      done: counts(state.queue) });
+    // A crash/kill mid-issue must not burn an attempt: requeue in-flight issue.
+    const inflight = state.queue.find(q => q.issueKey === state.currentIssueKey && q.status === "fixing");
+    if (inflight) { inflight.status = "queued"; inflight.attempts = Math.max(0, inflight.attempts - 1); }
+    state.currentIssueKey = null;
+    const prev = store.readLog().at(-1);
+    let bootId = null; try { bootId = readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim(); } catch {}
+    store.log("run.resume", { fromCheckpoint: inflight?.issueKey ?? null,
+      done: counts(state.queue), bootId,
+      prevEvent: prev?.event ?? null,
+      gapSec: prev?.ts ? Math.round((Date.now() - Date.parse(prev.ts)) / 1000) : null,
+      rssMB: Math.round(process.memoryUsage().rss / 1048576) });
+    store.saveCheckpoint(state);
   }
   if (!dryRun && durationMs > 0) {
     const pRes = computePace({ measuredTokensPerFix: effectiveMeasuredTokensPerFix, dailyTokenCap: effectiveDailyTokenCap, durationMs, paceMs });
@@ -182,9 +192,12 @@ export async function runNight({
     computedBudgetSlots = pRes.budgetSlots;
     store.log("budget.guard", { dailyTokenCap: effectiveDailyTokenCap, measuredTokensPerFix: effectiveMeasuredTokensPerFix, budgetSlots: computedBudgetSlots, slots: computedSlots, paceMs: effectivePaceMs });
   }
+  let bootId = null; try { bootId = readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim(); } catch {}
   const heartbeat = setInterval(() =>
-    store.log("heartbeat", { current: state.currentIssueKey }), heartbeatMs);
-  heartbeat.unref?.();
+    store.log("heartbeat", { current: state.currentIssueKey, bootId,
+      rssMB: Math.round(process.memoryUsage().rss / 1048576) }), heartbeatMs);
+  // Heartbeat stays ref'd: an unref'd heartbeat lets Node exit silently
+  // if a pending fixer promise loses its last ref'd handle (20 Dec stall).
 
   let consecutiveFailures = 0;
   const familyFailures = new Map();

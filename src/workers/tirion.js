@@ -14,7 +14,7 @@ export function buildPrompt(issue) {
     "Fix exactly one SonarQube issue and nothing else.",
     `Rule: ${issue.rule}  File: ${issue.component}${issue.line ? ":" + issue.line : ""}`,
     `Issue: ${truncatedMsg}`,
-    "edit ONLY named file, keep behaviour, do NOT commit/branch/push, no test/config edits, no NOSONAR",
+    "edit ONLY named file, minimal diff <40 lines, no rewrite/reformat, no commit/push, no NOSONAR",
     "Workspace has ONLY this file. No exploring/git/tests/shell. Edit, then stop."
   ].join("\n");
 }
@@ -111,16 +111,21 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       stdio: ["ignore", "pipe", "pipe"]
     });
 
+    let finishRef = null;
     const timer = setTimeout(() => {
       try {
         process.kill(-child.pid, "SIGKILL");
       } catch {
         try { child.kill("SIGKILL"); } catch {}
       }
+      // Even if neither exit nor close ever fires, never hang the night.
+      setTimeout(() => finishRef?.(75), 10000);
     }, timeoutMs);
 
-    child.stdout.on("data", d => { stdoutData += d.toString(); });
-    child.stderr.on("data", d => { stderrData += d.toString(); });
+    // Cap buffers (tail only): unbounded accumulation risks OOM on this VM.
+    const cap = s => s.length > 262144 ? s.slice(-262144) : s;
+    child.stdout.on("data", d => { stdoutData = cap(stdoutData + d.toString()); });
+    child.stderr.on("data", d => { stderrData = cap(stderrData + d.toString()); });
 
     child.on("error", err => {
       clearTimeout(timer);
@@ -145,9 +150,13 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
       });
     });
 
-    child.on("close", code => {
+    let finished = false;
+    const finish = finishRef = (code, signal = null) => {
+      if (finished) return;
+      finished = true;
       clearTimeout(timer);
-      const exitCode = code ?? 0;
+      // SIGKILL (OOM/external) => 137, retryable like quota (Claude 12th review)
+      const exitCode = code ?? (signal === "SIGKILL" ? 137 : signal ? 1 : 0);
       let result = null;
       if (existsSync(resultPath)) {
         try { result = JSON.parse(readFileSync(resultPath, "utf8")); } catch {}
@@ -292,12 +301,17 @@ export async function runTirion(issue, { dryRun = true, resultFile = "runs/tirio
         prompt,
         findings,
         phase,
-        retryLater: isRateLimit || finalExit === 75,
+        retryLater: isRateLimit || finalExit === 75 || finalExit === 137,
+        signal,
         detail,
         usage,
         copiedBack,
         fileChanged
       });
-    });
+    };
+    child.on("close", (code, signal) => finish(code, signal));
+    // 'close' can never fire if a grandchild inherits the stdout pipe.
+    // After main exit, give pipes a short grace, then finish anyway.
+    child.on("exit", (code, signal) => { setTimeout(() => finish(code, signal), 2000); });
   });
 }
