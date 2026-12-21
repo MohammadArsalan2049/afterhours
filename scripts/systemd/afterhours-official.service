@@ -14,6 +14,9 @@ Environment=RUN_ID=official-21dec
 Environment=DURATION_MS=23400000
 Environment=PACE_MS=720000
 Environment=NIGHT_RPD_ALREADY_USED=0
+# Cap janitor (control plane) heap so it can never grow into host OOM
+# territory; Tirion worker is a separate process. Tests pass 53/53 under it.
+Environment=NODE_OPTIONS=--max-old-space-size=512
 ExecStart=/home/hatch/workspace/night-shift/scripts/supervise-official.sh
 # on-failure only: clean finish (exit 0, checkpoint finishedAt) must NOT restart.
 # SIGKILL/OOM/reap of supervisor itself => systemd (PID 1, outside any

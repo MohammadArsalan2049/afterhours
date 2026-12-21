@@ -1,0 +1,8 @@
+Attempt1 kernel evidence check 2026-12-21T04:54:58Z
+--- journalctl -k (window 2026-12-20 17:00-18:00 UTC)
+-- No entries --
+--- dmesg
+dmesg: read kernel buffer failed: Operation not permitted
+--- boots
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+  0 97743a8ce0c342399df50f19f28858b4 Mon 2026-12-21 04:12:34 UTC Mon 2026-12-21 04:54:58 UTC

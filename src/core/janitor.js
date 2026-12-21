@@ -122,7 +122,6 @@ export async function runNight({
     throw new Error("Janitor lock is already held by another live process");
   }
 
-  const startTime = Date.now();
   const store = new RunStore({ runsDir, runId });
 
   const effectiveDailyTokenCap = Number(env.NIGHT_DAILY_TOKEN_CAP ?? dailyTokenCap ?? 2000000);
@@ -183,6 +182,13 @@ export async function runNight({
       prevEvent: prev?.event ?? null,
       gapSec: prev?.ts ? Math.round((Date.now() - Date.parse(prev.ts)) / 1000) : null,
       rssMB: Math.round(process.memoryUsage().rss / 1048576) });
+    store.saveCheckpoint(state);
+  }
+  // Absolute window end persisted in checkpoint: a restart/resume must
+  // neither extend nor shorten the official window (Claude final GO #5).
+  if (durationMs > 0 && !state.endsAt) {
+    state.endsAt = new Date(Date.parse(state.startedAt) + durationMs).toISOString();
+    store.log("run.window", { startedAt: state.startedAt, endsAt: state.endsAt, durationMs });
     store.saveCheckpoint(state);
   }
   if (!dryRun && durationMs > 0) {
@@ -536,7 +542,7 @@ export async function runNight({
           if (effectivePaceMs) await sleepImpl(effectivePaceMs);
         }
 
-        const elapsed = Date.now() - startTime;
+        const elapsed = Date.now() - Date.parse(state.startedAt);
         const allDone = state.queue.every(i => DONE.includes(i.status));
         if (durationMs > 0 && elapsed < durationMs && allDone) {
           store.log("daemon.idle", { elapsed, durationMs });

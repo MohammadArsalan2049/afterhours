@@ -49,3 +49,36 @@ Cause stated honestly as **unconfirmed, consistent with external kill** (OOM not
 - Tests 53/53. Preflight ALL PASS (Sonar afterhours 0/gate OK, target 21).
 - Soak: `runs/soak-21dec.log` (21 min, past 16-min death mark).
 - Launch (only on Arsalan's confirmed time): `systemctl start afterhours-official`; monitor heartbeat age/RSS at 5/10/20/30/60 min; abort on 2 deaths in first hour, heartbeat missing >10 min, >15 min no state change outside declared wait, secret in logs, or afterhours gate red. After finish: `systemctl disable afterhours-official`.
+
+## Claude memory review — implemented 21 Dec ~10:25 IST (launch 13:45 IST, after 13:30 reset)
+- **Swap:** already active — 1GiB partition, ~640MB free. Adding a 2GiB swapfile
+  attempted (btrfs NOCOW + mkswap OK) but `swapon` = Operation not permitted in
+  this container; file removed. No zram device. Swappiness=1 (host-set, read-only).
+- **Free memory:** nothing local to free — visible RSS is hatch daemon ~334MB +
+  systemd/journal ~15MB; MemAvailable is driven by other host tenants and swings
+  344MB→1006MB within minutes (soak saw 6.6GB→1.1GB). drop_caches read-only.
+  Re-measure at launch; if avail <500MB, delay a few minutes and re-check.
+- **Tirion size correction:** 611MB is the binary file size, not RSS.
+  `tirion --version` maxRSS 31MB, `--help` 36MB (ru_maxrss). Real-fix peak still
+  unmeasured; prior smoke/shakedown fixes completed on this VM. External watcher
+  `~/.afterhours/memwatch.sh` samples avail/swap/tirion+janitor RSS every 30s to
+  `runs/official-21dec.memwatch.log` during the run (start it at launch) so peak
+  is measured on the official run itself. No pre-launch live fix: it would burn
+  post-reset quota/queue inside the 13:30–13:45 window and delay launch.
+- **OOM protection:** unit OOMScoreAdjust=-500 (whole tree; within tree the kernel
+  still prefers the largest RSS = Tirion worker over the small janitor).
+  Worker-positive adjust would need a code change or binary wrapper — not done
+  post-freeze. MemoryMax=4G/MemoryHigh=3G remain in unit but enforcement is NOT
+  real here: retested, 400MB allocation survived a 100M MemoryMax scope.
+- **Janitor heap cap (config):** `NODE_OPTIONS=--max-old-space-size=512` added to
+  unit (repo + installed, daemon-reloaded, enabled/inactive verified);
+  npm test 53/53 under the cap.
+- **Counters:** launch 13:45 IST is after the 13:30 IST Gemini reset, so
+  NIGHT_RPD_ALREADY_USED=0 is correctly seeded (janitor.js seeds state from env).
+  No official-21dec run files/checkpoint/lock exist — fresh genesis.
+- **Kernel evidence:** `docs/attempt1-kernel-evidence.txt` — journalctl -k has no
+  entries for the window, dmesg not permitted, only current boot listed.
+  Cause stays "unconfirmed, consistent with external kill / memory pressure".
+- Abort criteria unchanged + Claude's: avail <150MB sustained or heavy swap
+  thrash, 2 deaths in first hour, heartbeat missing >10min, >15min no state
+  change outside declared wait. Single automatic recovery = resilience.
