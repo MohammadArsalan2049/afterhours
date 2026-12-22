@@ -1,0 +1,5 @@
+2026-12-22T10:13:14Z supervisor.start run=official-22dec-laptop durationMs=23400000 paceMs=720000 staleSec=600 pid=16284
+2026-12-22T10:13:14Z supervisor.launch attempt=1
+2026-12-22T10:13:14Z supervisor.child pid=16294
+2026-12-22T16:56:55Z supervisor.child_exit code=0 attempt=1
+2026-12-22T16:56:55Z supervisor.done checkpoint finishedAt set
