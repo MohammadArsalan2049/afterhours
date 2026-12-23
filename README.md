@@ -98,6 +98,26 @@ git author field.
   never weakened; diff guard rejects `NOSONAR`, Sonar/gate config edits,
   test deletions/skips and oversized diffs.
 
+## Run disclosure (honest, all attempts)
+
+Demo: https://youtu.be/lMA5eXHPhUk
+
+- Attempt 1 (`official-20dec`, 20 Dec): aborted about 16 minutes in,
+  cause unconfirmed, consistent with an external kill / memory pressure.
+  0 PRs merged, 1 needs-human. Log archived in the repo.
+- 21 Dec relaunches: two short aborted starts (Gemini DNS via missing
+  proxy env, then an expired proxy falling back to a fixture queue —
+  stopped immediately, never counted as official), then
+  `official-21dec-c` on a cloud VM. The VM was replaced roughly hourly,
+  so that run resumed many times with gaps; its wall-clock span is NOT
+  claimed as 6 consecutive active hours. It did merge PR #25 (target
+  Sonar queue 21 → 19) and is kept as crash-resume evidence.
+- Clean run (`official-22dec-laptop`, 22 Dec): same frozen v1.1.1 code,
+  run on a laptop instead. 6.72 hours unattended, hash chain valid,
+  19 issues triaged, 0 fixed, 19 needs-human with reasons, 0 queued.
+  Log, supervisor log, Omega trace and morning report are in `runs/`
+  and `reports/`. Nothing in the generated log/report was hand-edited.
+
 ## Status (19 Dec 2026, after shakedown + context optimization)
 
 > **Target gate red is expected** — `afterhours-target` is seeded with
