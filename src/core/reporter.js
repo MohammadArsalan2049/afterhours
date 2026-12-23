@@ -39,6 +39,16 @@ export function renderReport(state, log = []) {
     }
   }
 
+  const resumes = log.filter(e => e.event === "run.resume");
+  const resumeGaps = resumes.reduce((sum, e) => sum + (Number(e.gapSec) || 0), 0);
+  const mergedPrs = fixed.filter(i => i.prUrl).map(i => `[PR #${i.prNumber ?? "?"}](${i.prUrl})`);
+  const reasonGroups = {};
+  for (const item of rest.filter(i => i.status === "needs-human")) {
+    const reason = item.reason ?? item.message ?? "unspecified";
+    const group = /diff-guard/i.test(reason) ? "diff guard" : /quota|RPD|exit 75|provider/i.test(reason) ? "quota/provider" : /gate/i.test(reason) ? "Sonar gate" : /tests failed/i.test(reason) ? "tests failed" : /tirion exit/i.test(reason) ? "Tirion failed" : "other";
+    reasonGroups[group] = (reasonGroups[group] || 0) + 1;
+  }
+  const reasonSummary = Object.entries(reasonGroups).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(", ") || "none";
   const families = Object.keys(familyMap).sort((a, b) => a.localeCompare(b));
   const familyRows = families.map(f => {
     const data = familyMap[f];
@@ -48,6 +58,15 @@ export function renderReport(state, log = []) {
 **Fixed ${c.fixed} · Skipped ${c.skipped} · Needs human ${c.needsHuman} · Still queued ${c.queued}**
 Mode: ${state.mode} · Gate: ${state.gateBefore ?? "?"} → ${state.gateAfter ?? "?"} · Runtime: ${hours}h (from run log timestamps)
 Model requests: ${state.modelRequests} · RPD estimate: ${state.rpdRequestsEstimate ?? "—"}/500 (guard parks at 400; ≤6 requests/attempt cap, triage ≤3 reserved separately) · Spend cap: $${state.spendCapUsd}
+
+## One-screen summary
+- Run window: ${start?.ts ?? "—"} → ${end?.ts ?? "—"} (${hours}h from log timestamps)
+- Queue: ${state.queue.length} triaged → ${c.fixed} fixed, ${c.needsHuman} needs-human, ${c.skipped} skipped, ${c.queued} still queued
+- Merged PRs: ${mergedPrs.length ? mergedPrs.join(", ") : "none in this run"}
+- Sonar target: ${state.sonarBefore ?? "?"} → ${state.sonarAfter ?? "?"} open issues; gate ${state.gateBefore ?? "?"} → ${state.gateAfter ?? "?"}
+- Needs-human reasons: ${reasonSummary}
+- Resumes: ${resumes.length} (logged gaps total ${resumeGaps}s)
+- Human next: review needs-human explanations below; merge nothing that bypasses tests + Sonar gate.
 
 ## Fixed tonight
 | Issue | File | Fix | Status |

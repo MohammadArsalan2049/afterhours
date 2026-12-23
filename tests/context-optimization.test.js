@@ -111,6 +111,8 @@ test("reporter per-family outcomes and cost", async () => {
   assert.match(md, /\| S5852 \| 1 \| 1 \| 0 \| 1 \| 34660 \|/);
   assert.match(md, /\| S4790 \| 1 \| 0 \| 1 \| 2 \| 50000 \|/);
   assert.match(md, /Sonar before\/after/);
+  assert.match(md, /One-screen summary/);
+  assert.match(md, /Queue: 2 triaged/);
 });
 
 test("family defer is cooldown, not permanent: retries after slots", async () => {
