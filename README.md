@@ -117,6 +117,14 @@ Demo: https://youtu.be/lMA5eXHPhUk
   19 issues triaged, 0 fixed, 19 needs-human with reasons, 0 queued.
   Log, supervisor log, Omega trace and morning report are in `runs/`
   and `reports/`. Nothing in the generated log/report was hand-edited.
+- Rerun (`official-23dec-laptop`, 23 Dec): v1.1.3 with one-screen
+  summary built into the Reporter and diff-guard feedback retry.
+  6.61 hours unattended, hash chain valid (243 lines), no resumes,
+  19 triaged, 0 fixed, 19 needs-human, target gate ERROR by design,
+  afterhours gate OK. Log/report in `runs/` and `reports/`, generated
+  by the run, not hand-edited. The >=6h unattended evidence is the
+  22 Dec and 23 Dec laptop runs; the only official-window merge is
+  PR #25 from the VM run.
 
 ## Status (19 Dec 2026, after shakedown + context optimization)
 
