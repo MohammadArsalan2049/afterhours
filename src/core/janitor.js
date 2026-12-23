@@ -368,8 +368,9 @@ export async function runNight({
             if (guardDiff && fix.files) {
               const dg = guardDiff({ files: fix.files, rule: item.rule });
               if (!dg.ok) {
-                item.status = "needs-human";
-                item.reason = `diff-guard rejected: ${dg.reasons.join(", ")}`;
+                item.feedback = `diff-guard rejected: ${dg.reasons.join(", ")}`;
+                item.status = item.attempts >= maxAttempts ? "needs-human" : "queued";
+                item.reason = item.feedback;
                 store.log("diff-guard.rejected", { issue: item.issueKey, reasons: dg.reasons });
                 if (targetDir) {
                   try {
@@ -403,6 +404,7 @@ export async function runNight({
                 if (gitReset && existsSync(".git")) {
                   resetWorktree(store, item.issueKey, gitReset);
                 }
+                if (item.attempts < maxAttempts) continue;
                 break;
               }
             }

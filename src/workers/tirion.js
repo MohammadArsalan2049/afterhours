@@ -15,7 +15,8 @@ export function buildPrompt(issue) {
     `Rule: ${issue.rule}  File: ${issue.component}${issue.line ? ":" + issue.line : ""}`,
     `Issue: ${truncatedMsg}`,
     "edit ONLY named file, minimal diff <40 lines, no rewrite/reformat, no commit/push, no NOSONAR",
-    "Workspace has ONLY this file. No exploring/git/tests/shell. Edit, then stop."
+    "Workspace has ONLY this file. No exploring/git/tests/shell. Edit, then stop.",
+    ...(issue.feedback ? [`Previous attempt rejected: ${scrubSecrets(issue.feedback).slice(0,300)}. Make a much smaller diff: change only the flagged lines, preserve all other formatting exactly.`] : [])
   ].join("\n");
 }
 
